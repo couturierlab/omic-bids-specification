@@ -1,0 +1,274 @@
+# BEP outline A: Single-cell and single-nucleus RNA sequencing
+
+Status: outline draft. Settled decisions are in the decision log (section 8). Everything else
+marked **TBD** or listed under "Open questions" is undecided.
+
+## 1. Scope
+
+In scope:
+
+- Droplet-based single-cell (scRNA-seq) and single-nucleus (snRNA-seq) RNA sequencing,
+  starting with the most common case: 10x Genomics 3'/5' gene expression.
+- Raw data: FASTQ files, one set per subject, sample and library type.
+- Pooled libraries (cell hashing, genotype multiplexing): the pooled FASTQs go in `sourcedata/`,
+  and per-subject demultiplexed FASTQs are the raw data.
+- Gene-expression libraries, identified by `lib-gex`. The `lib-` entity is there so later BEPs
+  can add library types.
+- Derivatives: alignment (BAM/CRAM), per-donor count matrices, multi-donor merged count
+  matrices (in `cohort-<label>/`), per-cell metadata, QC reports.
+
+Out of scope (later BEPs or future work):
+
+- ATAC and multiome (BEP B), spatial barcodes (BEP C; it adds `lib-sb`), spatial
+  transcriptomics (BEP D).
+- Bulk RNA-seq (it could follow the same layout cheaply; consider adding it at the end).
+- Sequencer run folders / BCL files.
+- Plate-based / full-length protocols (e.g. Smart-seq), which produce one FASTQ pair per cell.
+- Feature-barcode libraries as raw data: hashing (`hto`), antibody capture (`adt`), CRISPR
+  guides (`crispr`). They can be added later as new `lib-` values. Hashing reads used for
+  demultiplexing still live in `sourcedata/` (see 3.2).
+
+## 2. Use cases to validate the design
+
+1. One subject, one tissue sample, one 10x GEX library sequenced on two lanes.
+2. Same subject, two brain regions (two samples), each with its own GEX library.
+3. Longitudinal: organoid line sampled at several time points (`ses-`), several organoids per
+   session (`sample-`).
+4. Pooled: four donors hashed into one 10x lane, then demultiplexed per donor.
+5. Dataset shared with derivatives only (raw reads under controlled access).
+
+## 3. Proposed file layout (draft)
+
+### 3.1 Single-subject library (use case 1)
+
+```text
+dataset_description.json
+participants.tsv
+samples.tsv
+samples.json
+sub-01/
+  ses-01/
+    seq/
+      sub-01_ses-01_sample-ctx01_scrna.json                     # shared by all libraries of the sample
+      sub-01_ses-01_sample-ctx01_lib-gex_scrna.json             # GEX-specific metadata
+      sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-R1_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-R2_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-I1_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-I2_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-gex_lane-2_read-R1_scrna.fastq.gz
+      ...
+```
+
+### 3.2 Pooled library (use case 4)
+
+The pooled reads are kept as they came off the sequencer, in `sourcedata/`, the way DICOMs are
+kept beside converted NIfTI files. The raw data under `sub-*/` are the per-subject FASTQs
+produced by demultiplexing.
+
+```text
+sourcedata/
+  seq/
+    pool-p01/
+      pool-p01_lib-gex_lane-1_read-R1_scrna.fastq.gz
+      pool-p01_lib-hto_lane-1_read-R1_scrna.fastq.gz     # hashing reads: sourcedata only
+      ...
+      pool-p01_assignments.tsv          # cell barcode -> participant_id / doublet / unassigned
+sub-01/ses-01/seq/
+  sub-01_ses-01_sample-blood01_scrna.json        # includes the Demultiplexing object (5.2)
+  sub-01_ses-01_sample-blood01_lib-gex_read-R1_scrna.fastq.gz
+  ...
+sub-02/ses-01/seq/
+  ...
+```
+
+`sourcedata/` is not validated by BIDS, so the layout above is only RECOMMENDED. What
+matters normatively is that the raw files record which pool they came from (`pool_id` in
+`samples.tsv`) and how they were demultiplexed (sidecar `Demultiplexing` object).
+
+Consequences to state in the spec:
+
+- Doublets and unassigned cells exist only in `sourcedata/`. The per-subject FASTQs contain
+  only reads whose cell barcode was assigned to that subject.
+- Demultiplexed FASTQs from the same pool share one cell-barcode space. Barcodes are unique
+  within a pool but not across pools.
+- Hashing (HTO) reads are only used for demultiplexing and stay in `sourcedata/`; `hto` is not
+  a `lib-` value in this BEP.
+- Genotype-based demultiplexing (e.g. souporcell, vireo, demuxlet) needs genotype data.
+  Reference it via the Genetic Descriptor and note that it is controlled-access.
+
+### 3.3 Filename template (raw)
+
+```text
+sub-<label>/[ses-<label>/]seq/
+  sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_lane-<index>]_read-<label>_<suffix>.fastq.gz
+```
+
+Notes:
+
+- `sample-` is REQUIRED (each library comes from a physical sample described in `samples.tsv`).
+  Dissociated cell or nuclei suspensions are their own sample rows, with `derived_from`
+  pointing at the tissue.
+- `lib-` is REQUIRED on data files, including `lib-gex` when gene expression is the only
+  library. Its values come from a fixed list in the schema (validated). The only value in this
+  BEP is `gex` (gene expression). Later BEPs extend the list (`sb` for spatial barcodes in
+  BEP C, possibly `atac` in BEP B, and `hto` / `adt` / `crispr` if feature-barcode libraries
+  are added).
+- `read-` is REQUIRED on FASTQ files: `R1`, `R2`, `R3`, `I1`, `I2`.
+- `lane-` is OPTIONAL and still undecided (Q3).
+- Suffix = assay (`scrna`). Through the inheritance principle, a sidecar without `lib-` holds
+  metadata shared by every library from that sample, and a sidecar with `lib-` holds
+  library-specific metadata.
+- `acq-` distinguishes chemistries or protocols if one sample is processed twice.
+
+## 4. New schema objects (draft)
+
+| Kind | Name | Purpose |
+|------|------|---------|
+| datatype | `seq` | sequencing-based data (shared with BEPs B and C) |
+| entity | `lib` | library type, fixed list: `gex` (later BEPs extend it) |
+| entity | `read` | FASTQ read type: `R1`, `R2`, `R3`, `I1`, `I2` |
+| entity | `lane` | sequencer lane, **TBD** (Q3) |
+| suffix | `scrna` | single-cell / single-nucleus RNA-seq |
+| extension | `.fastq.gz` | raw reads |
+| column (`samples.tsv`) | `pool_id` | pool the sample's cells were sequenced in |
+| directory rule | `cohort-<label>/` at derivative root | today `cohort` is only allowed inside `tpl-<label>/` (`src/schema/rules/directories.yaml`); allow it as a top-level, `sub`-like folder in derivatives |
+| derivative suffixes | `counts`, `cells`, `alignment`, `qc` | processed outputs |
+| derivative extensions | `.h5`, `.h5ad`, `.mtx.gz` (+ `barcodes.tsv.gz`, `features.tsv.gz`), `.bam`, `.cram` | |
+
+Entity order (draft): `sub`, `ses`, `sample`, `acq`, `lib`, `run`, `lane`, `read`.
+Check this against the global entity order in `src/schema/rules/entities.yaml`.
+
+## 5. Metadata (draft)
+
+### 5.1 `samples.tsv` (extended columns, all OPTIONAL)
+
+| Column | Example | Notes |
+|--------|---------|-------|
+| `sample_type` | `tissue`, `primary cell`, `organoid` | existing column and values; no new values in this BEP |
+| `tissue` | `UBERON:0001870` | ontology CURIE |
+| `dissociation_method` | `enzymatic` | |
+| `cell_viability` | `0.92` | fraction |
+| `time_to_processing` | `45` | minutes, units in `samples.json` |
+| `pool_id` | `pool-p01` | `n/a` if not pooled; matches a pool in `sourcedata/seq/` |
+| `derived_from` | `sample-ctx` | existing |
+
+### 5.2 Sidecar (`*_scrna.json`)
+
+| Field | Level | Example |
+|-------|-------|---------|
+| `AssayType` | REQUIRED | `10x 3' v3.1` (+ EFO CURIE in `AssayOntologyTerm`) |
+| `CellOrNucleus` | REQUIRED | `nucleus` |
+| `Manufacturer` / `ManufacturersModelName` | RECOMMENDED | sequencer, reusing existing BIDS fields |
+| `LibraryKitName` / `LibraryKitVersion` | RECOMMENDED | per `lib-` sidecar |
+| `ReadStructure` | RECOMMENDED | `{"R1": 28, "I1": 10, "I2": 10, "R2": 90}` |
+| `TargetCellCount` | RECOMMENDED | `10000` |
+| `Demultiplexing` | REQUIRED if `pool_id` is not `n/a` | see below |
+| `SequencingDate` | OPTIONAL | follows BIDS date rules / scrubbing |
+
+`Demultiplexing` object:
+
+```json
+{
+  "Demultiplexing": {
+    "PoolID": "pool-p01",
+    "Method": "cell hashing",
+    "Software": "cellranger multi",
+    "SoftwareVersion": "9.0.0",
+    "Parameters": "...",
+    "SourceFiles": ["sourcedata/seq/pool-p01/"],
+    "HashtagReference": "sourcedata/seq/pool-p01/pool-p01_hashtags.csv",
+    "CellsAssigned": 2412
+  }
+}
+```
+
+`Method` enum (draft): `cell hashing`, `genotype`, `cell hashing + genotype`.
+
+### 5.3 Derivatives
+
+- `cells.tsv`: one row per barcode: `cell_id`, `participant_id`, `pool_id`, `n_counts`,
+  `n_genes`, `pct_mito`, `cell_type` (CL CURIE), ...
+- Count matrix sidecar: `ReferenceGenome` (e.g. `GRCh38`), `Annotation` (GENCODE version),
+  `Filtered` (bool); pipeline recorded via `GeneratedBy` in the derivative's
+  `dataset_description.json`.
+- No pool-level count matrices: processing (alignment, counting) is done per donor, from the
+  demultiplexed per-subject FASTQs.
+- Merged multi-donor count matrices are expected to be the norm (all donors combined into one
+  matrix for analysis). They go in a `cohort-<label>/` folder at the root of the derivative
+  dataset, which takes the place of `sub-<label>/`. This reuses the existing `cohort` entity
+  ("a set of subjects sharing one or more common characteristics"), so no new entity is needed.
+
+```text
+derivatives/cellranger/
+  dataset_description.json
+  cohorts.tsv                                   # cohort membership
+  sub-01/ses-01/seq/
+    sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.h5
+    sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json
+    sub-01_ses-01_sample-ctx01_lib-gex_cells.tsv
+    sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam
+    sub-01_ses-01_sample-ctx01_lib-gex_qc.json
+  sub-02/...
+  cohort-all/
+    seq/
+      cohort-all_lib-gex_desc-merged_counts.h5ad
+      cohort-all_lib-gex_desc-merged_counts.json   # Sources, batch correction / integration
+      cohort-all_lib-gex_desc-merged_cells.tsv     # participant_id, session_id, sample_id per cell
+```
+
+  `cohorts.tsv`, at the derivative root: one row per member, with columns `cohort_id`,
+  `participant_id`, `session_id`, `sample_id`. A row may name a whole subject (`session_id` and
+  `sample_id` = `n/a`), one session, or a single sample, so a cohort can include some samples
+  from a subject but not others. Every cell row in the merged `cells.tsv` carries
+  `participant_id`, `session_id` and `sample_id`, so each cell traces back to its raw files.
+  Cell IDs must be made unique across donors when merging (e.g. prefix the barcode with the
+  sample label), since barcodes from different pools can collide.
+
+## 6. Prior art to align with
+
+- MINSEQE and GEO / ArrayExpress (MAGE-TAB / SDRF) submission requirements
+- Human Cell Atlas metadata schema
+- CZ CELLxGENE dataset schema (`.h5ad` obs/var conventions)
+- 10x Genomics feature types and feature reference CSV (source of the `lib-` values)
+- AnnData / `.h5ad`, 10x HDF5 and Matrix Market formats
+- BIDS microscopy (`sample-`, `samples.tsv`), Genetic Descriptor, and `sourcedata/` conventions
+- No existing BEP for single-cell or transcriptomic data found so far; confirm on the BEP list
+  and GitHub issues before opening ours.
+
+## 7. Open questions
+
+- **Q3: Lanes** *(user to decide)*. New `lane-` entity vs requiring lanes to be merged before
+  conversion vs reusing `split-`/`chunk-`.
+- **Q6: Controlled access.** What is the minimum a public BIDS dataset must contain when FASTQs
+  are withheld?
+- **Q13: Merged vs integrated matrices.** Is a batch-corrected / integrated matrix a separate
+  `desc-` (e.g. `desc-integrated`) from plain concatenation (`desc-merged`)?
+
+## 8. Decision log
+
+| Date | Decision |
+|------|----------|
+| 2026-12-10 | Pooled libraries are stored in `sourcedata/` (as with DICOM); demultiplexed per-subject FASTQs are the raw data; the source pool is tracked per sample. |
+| 2026-12-10 | Use a shared `seq/` datatype; assay given by suffix. |
+| 2026-12-10 | `read-` entity is REQUIRED on FASTQ files; `lane-` is an open question. |
+| 2026-12-10 | Library types (`gex`, `hto`, `adt`, ... and later `sb`) are values of a `lib-` entity rather than separate suffixes. |
+| 2026-12-10 | Q7: entity is named `lib-` (not `feature-`); its values are a fixed, schema-validated list. |
+| 2026-12-10 | Q8: `lib-gex` is always included, even when GEX is the only library. |
+| 2026-12-10 | Q9: the `sourcedata/seq/pool-<label>/` layout is RECOMMENDED, not normative. |
+| 2026-12-10 | Q10: no pool-level count matrices; matrices are made per donor, and merged multi-donor matrices are a normal derivative (Q11). |
+| 2026-12-10 | No new `sample_type` values (e.g. cell/nucleus suspension) for now. |
+| 2026-12-10 | `lib-` values in this BEP: `gex` only. `hto`, `adt` and `crispr` are out of scope for now. |
+| 2026-12-10 | Q5: plate-based protocols (Smart-seq) are out of scope for now. |
+| 2026-12-10 | Q6: controlled-access minimum stays open. |
+| 2026-12-10 | Q11: merged multi-donor derivatives go in `cohort-<label>/` folders at the derivative root, reusing the `cohort` entity. |
+| 2026-12-10 | Q12: membership is a `cohorts.tsv` at the derivative root; rows can list subjects, sessions or individual samples. |
+| 2026-12-10 | Q13: merged vs integrated `desc-` labels stays open. |
+
+## 9. Deliverables
+
+1. Settle the open questions above (issue or discussion with maintainers).
+2. Schema: `src/schema/objects/{datatypes,entities,suffixes,extensions,metadata,columns}.yaml`,
+   `src/schema/rules/files/raw/seq.yaml`, sidecar and tabular rules.
+3. Spec page: `src/modality-specific-files/single-cell-rna-sequencing.md` and `mkdocs.yml` nav.
+4. Example datasets: use cases 1, 2 and 4 (tiny FASTQs) for `bids-examples`.
+5. Validator support via the schema; test against the examples.
