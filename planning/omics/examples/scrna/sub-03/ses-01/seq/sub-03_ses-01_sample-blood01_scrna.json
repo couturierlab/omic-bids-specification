@@ -1,0 +1,3 @@
+{"AssayType": "10x Genomics Chromium Single Cell 3' v3.1", "CellOrNucleus": "cell",
+ "Demultiplexing": {"PoolID": "pool-p01", "Method": "cell hashing", "Software": "cellranger multi", "SoftwareVersion": "9.0.0",
+   "SourceFiles": ["sourcedata/seq/pool-p01/"], "HashtagReference": "sourcedata/seq/pool-p01/pool-p01_hashtags.csv", "CellsAssigned": 2412}}

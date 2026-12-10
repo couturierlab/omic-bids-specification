@@ -1,0 +1,26 @@
+---
+# Single-cell / single-nucleus RNA sequencing (draft BEP, see planning/omics/)
+SeqHardware:
+  selectors:
+    - datatype == "seq"
+  fields:
+    Manufacturer: recommended
+    ManufacturersModelName: recommended
+    SoftwareVersions: recommended
+
+ScrnaLibrary:
+  selectors:
+    - datatype == "seq"
+    - suffix == "scrna"
+  fields:
+    AssayType: required
+    AssayOntologyTerm: recommended
+    CellOrNucleus: required
+    LibraryKitName: recommended
+    LibraryKitVersion: recommended
+    ReadStructure: recommended
+    TargetCellCount: recommended
+    Demultiplexing:
+      level: optional
+      level_addendum: |
+        required if the sample's `pool_id` in `samples.tsv` is not `n/a`

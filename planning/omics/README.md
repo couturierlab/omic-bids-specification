@@ -87,4 +87,5 @@ parallel by anyone who wants to.
 ## Outlines
 
 - [A: Single-cell / single-nucleus RNA-seq](bep-a-scrnaseq.md): in progress, core decisions logged
+  - Schema draft in `src/schema/`; example dataset in [`examples/scrna/`](examples/scrna/)
 - B to F: stubs to be written one at a time

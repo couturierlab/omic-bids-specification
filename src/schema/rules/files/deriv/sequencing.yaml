@@ -1,0 +1,43 @@
+---
+# Sequencing derivatives (draft BEP, see planning/omics/)
+# Files combining several subjects use `cohort-<label>` in place of `sub-<label>`.
+seq_counts:
+  selectors:
+    - dataset.dataset_description.DatasetType == 'derivative'
+  suffixes:
+    - counts
+  extensions:
+    - .h5
+    - .h5ad
+    - .json
+  datatypes:
+    - seq
+  entities:
+    subject: optional
+    session: optional
+    cohort: optional
+    sample: optional
+    acquisition: optional
+    library: required
+    run: optional
+    description: optional
+
+seq_cells:
+  selectors:
+    - dataset.dataset_description.DatasetType == 'derivative'
+  suffixes:
+    - cells
+  extensions:
+    - .tsv
+    - .json
+  datatypes:
+    - seq
+  entities:
+    subject: optional
+    session: optional
+    cohort: optional
+    sample: optional
+    acquisition: optional
+    library: required
+    run: optional
+    description: optional

@@ -126,6 +126,7 @@ derivative:
       - stimuli
       - subject
       - template
+      - cohort
   code:
     name: code
     level: optional

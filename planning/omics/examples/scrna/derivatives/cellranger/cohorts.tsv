@@ -1,0 +1,4 @@
+cohort_id	participant_id	session_id	sample_id
+cohort-all	sub-01	ses-01	sample-ctx01
+cohort-all	sub-02	n/a	n/a
+cohort-all	sub-03	n/a	n/a

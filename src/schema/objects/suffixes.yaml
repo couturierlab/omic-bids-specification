@@ -1,4 +1,20 @@
 ---
+cells:
+  value: cells
+  display_name: Cells
+  description: |
+    A table with one row per cell (cell barcode), giving the subject, session and sample
+    each cell came from and per-cell metadata such as quality-control metrics.
+counts:
+  value: counts
+  display_name: Count matrix
+  description: |
+    A matrix of molecule (UMI) counts per feature (for example, gene) and per cell.
+scrna:
+  value: scrna
+  display_name: Single-cell RNA sequencing
+  description: |
+    Single-cell or single-nucleus RNA sequencing data.
 # This file defines valid BIDS file suffixes.
 # For rules regarding how suffixes relate to datatypes, see files in `rules/files/raw/`.
 TwoPE:

@@ -37,3 +37,6 @@ nirs:
 mrs:
   datatypes:
     - mrs
+seq:
+  datatypes:
+    - seq

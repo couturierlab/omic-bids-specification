@@ -1,4 +1,20 @@
 ---
+cell_id:
+  name: cell_id
+  display_name: Cell ID
+  description: |
+    A cell identifier, unique within the file.
+    In merged files combining several samples or pools, the cell barcode MUST be made unique,
+    for example by prefixing it with the sample label.
+  type: string
+cohort_id:
+  name: cohort_id
+  display_name: Cohort ID
+  description: |
+    A cohort identifier of the form `cohort-<label>`,
+    matching a `cohort-<label>` directory in the derivative dataset.
+  type: string
+  pattern: ^cohort-[0-9a-zA-Z+]+$
 HED:
   name: HED
   display_name: HED
@@ -176,6 +192,15 @@ duration:
   type: number
   unit: s
   minimum: 0
+pool_id:
+  name: pool_id
+  display_name: Pool ID
+  description: |
+    Identifier of the pooled sequencing library a sample's cells were sequenced in,
+    of the form `pool-<label>`, or `n/a` if the sample was not pooled.
+    The pooled reads are RECOMMENDED to be kept in `sourcedata/seq/pool-<label>/`.
+  type: string
+  pattern: ^pool-[0-9a-zA-Z+]+$
 x_coordinate:
   name: x_coordinate
   display_name: Gaze x-coordinate

@@ -11,6 +11,14 @@ samples:
   extensions:
     - .tsv
     - .json
+cohorts:
+  selectors:
+    - dataset.dataset_description.DatasetType == 'derivative'
+  level: optional
+  stem: cohorts
+  extensions:
+    - .tsv
+    - .json
 scans:
   level: optional
   suffixes:

@@ -42,3 +42,7 @@ nirs:
 mrs:
   display_name: Magnetic Resonance Spectroscopy
   description: Data acquired with MRS.
+seq:
+  display_name: Sequencing
+  description: |
+    Data acquired with a high-throughput sequencer.

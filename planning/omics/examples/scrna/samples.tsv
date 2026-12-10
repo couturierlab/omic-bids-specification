@@ -1,0 +1,5 @@
+sample_id	participant_id	sample_type	derived_from	pool_id
+sample-ctx	sub-01	tissue	n/a	n/a
+sample-ctx01	sub-01	primary cell	sample-ctx	n/a
+sample-blood01	sub-02	primary cell	n/a	pool-p01
+sample-blood01	sub-03	primary cell	n/a	pool-p01

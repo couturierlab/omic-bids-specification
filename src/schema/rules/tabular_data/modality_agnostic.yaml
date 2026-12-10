@@ -28,6 +28,7 @@ Samples:
     sample_type: required
     pathology: recommended
     derived_from: recommended
+    pool_id: optional
   index_columns: [sample_id, participant_id]
   additional_columns: allowed
 

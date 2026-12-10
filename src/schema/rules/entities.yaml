@@ -9,6 +9,7 @@
 - task
 - tracksys
 - acquisition
+- library
 - nucleus
 - volume
 - ceagent
@@ -17,6 +18,7 @@
 - reconstruction
 - direction
 - run
+- read
 - modality
 - echo
 - flip

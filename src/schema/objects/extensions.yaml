@@ -101,6 +101,12 @@ eeg:
     A binary data file in the
     [BrainVision Core Data Format](https://www.brainproducts.com/support-resources/brainvision-core-data-format-1-0/).
     These files come in three-file sets, including a `.vhdr`, a `.vmrk`, and a `.eeg` file.
+fastq_gz:
+  value: .fastq.gz
+  display_name: Compressed FASTQ
+  description: |
+    A gzip-compressed [FASTQ](https://en.wikipedia.org/wiki/FASTQ_format) file,
+    holding sequencing reads and their per-base quality scores.
 fdt:
   value: .fdt
   display_name: EEGLAB FDT
@@ -130,6 +136,18 @@ funcgii:
     morphometry (`.shape.gii`).
 
     This extension may only be used in derivative datasets.
+h5:
+  value: .h5
+  display_name: HDF5
+  description: |
+    An [HDF5](https://www.hdfgroup.org/solutions/hdf5/) file.
+    Used for count matrices in the 10x Genomics feature-barcode matrix HDF5 layout.
+h5ad:
+  value: .h5ad
+  display_name: AnnData HDF5
+  description: |
+    An [AnnData](https://anndata.readthedocs.io/) file: an HDF5 file holding
+    an annotated data matrix (for example, cells by genes) with per-cell and per-feature metadata.
 jpg:
   value: .jpg
   display_name: Joint Photographic Experts Group Format

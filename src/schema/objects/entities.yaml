@@ -54,6 +54,11 @@ cohort:
     subjects or sessions that were used to construct template variations.
     For example, a developmental template may use scans from participants of different ages,
     longitudinal sessions of the same participants, or a combination of the two.
+
+    In sequencing derivatives, the `cohort-<label>` entity and directory take the place of
+    `sub-<label>` for files that combine data from several subjects, sessions or samples
+    (for example, a merged count matrix).
+    The members of each cohort are listed in `cohorts.tsv` at the root of the derivative dataset.
   type: string
   format: label
 chunk:
@@ -187,6 +192,19 @@ label:
     This entity is only applicable to derivative data.
   type: string
   format: label
+library:
+  name: lib
+  display_name: Library
+  description: |
+    The type of sequencing library whose reads (or derived data) are stored in the file.
+    One sample can yield several libraries that are sequenced together and share cell barcodes.
+    Allowed label values for this entity are listed below.
+    For gene-expression libraries, `lib-gex` MUST be used, even when gene expression is the
+    only library prepared from the sample.
+  type: string
+  format: label
+  enum:
+    - $ref: objects.enums.gene_expression_library.value
 modality:
   name: mod
   display_name: Corresponding Modality
@@ -264,6 +282,22 @@ processing:
     exploited.
   type: string
   format: label
+read:
+  name: read
+  display_name: Read
+  description: |
+    The sequencing read stored in a FASTQ file, as named by the sequencer's
+    demultiplexing software (for example, Illumina BCL Convert):
+    `R1`, `R2` and `R3` for sequencing reads, `I1` and `I2` for index reads.
+    Reads of the same library MUST share all other entities.
+  type: string
+  format: label
+  enum:
+    - $ref: objects.enums.sequencing_read_1.value
+    - $ref: objects.enums.sequencing_read_2.value
+    - $ref: objects.enums.sequencing_read_3.value
+    - $ref: objects.enums.index_read_1.value
+    - $ref: objects.enums.index_read_2.value
 reconstruction:
   name: rec
   display_name: Reconstruction

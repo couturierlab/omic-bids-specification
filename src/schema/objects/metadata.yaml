@@ -191,6 +191,20 @@ ArterialSpinLabelingType:
     - $ref: objects.enums.CASL.value
     - $ref: objects.enums.PCASL.value
     - $ref: objects.enums.PASL.value
+AssayOntologyTerm:
+  name: AssayOntologyTerm
+  display_name: Assay Ontology Term
+  description: |
+    A term from the [Experimental Factor Ontology (EFO)](https://www.ebi.ac.uk/efo/)
+    identifying the assay, given as a CURIE (for example, `"EFO:0000000"`).
+  type: string
+AssayType:
+  name: AssayType
+  display_name: Assay Type
+  description: |
+    Name and version of the assay or chemistry used to prepare the library
+    (for example, `"10x Genomics Chromium Single Cell 3' v3.1"`).
+  type: string
 AssociatedEmptyRoom:
   name: AssociatedEmptyRoom
   display_name: Associated Empty Room
@@ -512,6 +526,22 @@ CapManufacturersModelName:
     Manufacturer's designation of the cap model
     (for example, `"actiCAP 64 Ch Standard-2"`).
   type: string
+CellOrNucleus:
+  name: CellOrNucleus
+  display_name: Cell Or Nucleus
+  description: |
+    Whether whole cells (`"cell"`) or isolated nuclei (`"nucleus"`) were captured.
+  type: string
+  enum:
+    - $ref: objects.enums.cell_or_nucleus_cell.value
+    - $ref: objects.enums.cell_or_nucleus_nucleus.value
+CellsFiltered:
+  name: CellsFiltered
+  display_name: Cells Filtered
+  description: |
+    Whether the count matrix only contains barcodes called as cells (`true`),
+    or all detected barcodes (`false`).
+  type: boolean
 CellType:
   name: CellType
   display_name: Cell Type
@@ -878,6 +908,44 @@ Delimiter:
     If rows in a column may be interpreted as a lists of values, the character that
     separates one value from the next.
   type: string
+Demultiplexing:
+  name: Demultiplexing
+  display_name: Demultiplexing
+  description: |
+    How the reads in this file were separated from a pooled library holding cells from
+    several subjects.
+    `PoolID` is the `pool-<label>` the cells were sequenced in (matching `pool_id` in
+    `samples.tsv`).
+    `Method` is one of `"cell hashing"`, `"genotype"` or `"cell hashing + genotype"`.
+    `SourceFiles` lists the pooled files used, as paths relative to the dataset root
+    (usually under `sourcedata/`).
+  type: object
+  required: [PoolID, Method]
+  properties:
+    PoolID:
+      type: string
+      pattern: ^pool-[0-9a-zA-Z+]+$
+    Method:
+      type: string
+      enum:
+        - cell hashing
+        - genotype
+        - cell hashing + genotype
+    Software:
+      type: string
+    SoftwareVersion:
+      type: string
+    Parameters:
+      type: string
+    SourceFiles:
+      type: array
+      items:
+        type: string
+    HashtagReference:
+      type: string
+    CellsAssigned:
+      type: integer
+      minimum: 0
 Density:
   name: Density
   display_name: Density
@@ -1566,6 +1634,25 @@ FlipAngle:
         unit: degree
         exclusiveMinimum: 0
         maximum: 360
+GenomeAnnotation:
+  name: GenomeAnnotation
+  display_name: Genome Annotation
+  description: |
+    Gene annotation used to count reads per gene
+    (for example, `"GENCODE v44"`).
+  type: string
+LibraryKitName:
+  name: LibraryKitName
+  display_name: Library Kit Name
+  description: |
+    Name of the kit used to prepare the sequencing library.
+  type: string
+LibraryKitVersion:
+  name: LibraryKitVersion
+  display_name: Library Kit Version
+  description: |
+    Version of the kit used to prepare the sequencing library.
+  type: string
 OnsetSource:
   name: OnsetSource
   display_name: Column Name of the Onset Source
@@ -3245,6 +3332,24 @@ Purity:
   type: number
   minimum: 0
   maximum: 100
+ReadStructure:
+  name: ReadStructure
+  display_name: Read Structure
+  description: |
+    [Object](https://www.json.org/json-en.html) giving the length, in bases,
+    of each read of the library, keyed by the `read-<label>` value
+    (for example, `{"R1": 28, "I1": 10, "I2": 10, "R2": 90}`).
+  type: object
+  additionalProperties:
+    type: integer
+    minimum: 0
+ReferenceGenome:
+  name: ReferenceGenome
+  display_name: Reference Genome
+  description: |
+    Reference genome assembly the reads were aligned to
+    (for example, `"GRCh38"` or `"GRCm39"`).
+  type: string
 RRID:
   name: RRID
   display_name: RRID
@@ -4307,6 +4412,13 @@ TablePosition:
   items:
     type: number
     unit: mm
+TargetCellCount:
+  name: TargetCellCount
+  display_name: Target Cell Count
+  description: |
+    Number of cells (or nuclei) targeted when loading the sample.
+  type: integer
+  minimum: 0
 TaskDescription:
   name: TaskDescription
   display_name: Task Description

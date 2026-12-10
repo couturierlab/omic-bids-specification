@@ -68,7 +68,7 @@ SamplesTSVMissing:
     level: error
   selectors:
     - path == '/dataset_description.json'
-    - '"micr" in dataset.modalities'
+    - intersects(dataset.modalities, ["micr", "seq"])
   checks:
     - exists('samples.tsv', 'dataset')
 

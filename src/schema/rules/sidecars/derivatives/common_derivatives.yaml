@@ -77,3 +77,19 @@ ImageDerivativeDenEntity:
     Density:
       level: required
       level_addendum: if `den` is present
+
+# Sequencing derivatives (draft BEP, see planning/omics/)
+SeqCounts:
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - suffix == "counts"
+  fields:
+    ReferenceGenome: required
+    GenomeAnnotation: recommended
+    CellsFiltered: recommended
+    Sources:
+      level: recommended
+      level_addendum: |
+        For merged files in a `cohort-<label>` directory, list the per-sample count matrices
+        that were combined.

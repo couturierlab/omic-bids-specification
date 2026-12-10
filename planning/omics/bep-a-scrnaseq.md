@@ -49,8 +49,7 @@ samples.json
 sub-01/
   ses-01/
     seq/
-      sub-01_ses-01_sample-ctx01_scrna.json                     # shared by all libraries of the sample
-      sub-01_ses-01_sample-ctx01_lib-gex_scrna.json             # GEX-specific metadata
+      sub-01_ses-01_sample-ctx01_lib-gex_scrna.json             # sidecar for all reads of the library
       sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-R1_scrna.fastq.gz
       sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-R2_scrna.fastq.gz
       sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-I1_scrna.fastq.gz
@@ -115,9 +114,12 @@ Notes:
   are added).
 - `read-` is REQUIRED on FASTQ files: `R1`, `R2`, `R3`, `I1`, `I2`.
 - `lane-` is OPTIONAL and still undecided (Q3).
-- Suffix = assay (`scrna`). Through the inheritance principle, a sidecar without `lib-` holds
-  metadata shared by every library from that sample, and a sidecar with `lib-` holds
-  library-specific metadata.
+- Suffix = assay (`scrna`). Sidecars never carry `read-`: one sidecar applies to all reads of a
+  library. The sidecar is RECOMMENDED to carry `lib-` (`..._lib-gex_scrna.json`). It MAY omit
+  `lib-` to cover every library of the sample, but a sample-level and a library-level sidecar
+  MUST NOT both exist in the same directory. That would break the inheritance principle
+  ("There MUST NOT be multiple metadata files applicable to a data file at one level",
+  `src/common-principles.md`), and the validator reports `MULTIPLE_INHERITABLE_FILES`.
 - `acq-` distinguishes chemistries or protocols if one sample is processed twice.
 
 ## 4. New schema objects (draft)
@@ -263,8 +265,57 @@ derivatives/cellranger/
 | 2026-12-10 | Q11: merged multi-donor derivatives go in `cohort-<label>/` folders at the derivative root, reusing the `cohort` entity. |
 | 2026-12-10 | Q12: membership is a `cohorts.tsv` at the derivative root; rows can list subjects, sessions or individual samples. |
 | 2026-12-10 | Q13: merged vs integrated `desc-` labels stays open. |
+| 2026-12-10 | One sidecar per library (`..._lib-gex_scrna.json`), with no `read-`; a sample-level and a library-level sidecar can't both exist in one directory (required by the inheritance principle, found during validation). |
 
-## 9. Deliverables
+## 9. Schema draft status
+
+Drafted in `src/schema/` (passes the schema test suite and yamllint):
+
+| Piece | Where |
+|-------|-------|
+| `seq` datatype and modality | `objects/datatypes.yaml`, `objects/modalities.yaml`, `rules/modalities.yaml` |
+| `lib-` entity (enum: `gex`), `read-` entity (enum: `R1 R2 R3 I1 I2`) | `objects/entities.yaml`, `objects/enums.yaml`; order in `rules/entities.yaml` (`lib` after `acq`, `read` after `run`) |
+| `scrna`, `counts`, `cells` suffixes; `.fastq.gz`, `.h5`, `.h5ad` extensions | `objects/suffixes.yaml`, `objects/extensions.yaml` |
+| Raw file rules (FASTQ: `read-` required; sidecar: no `read-`, `lib-` optional) | `rules/files/raw/seq.yaml` |
+| Derivative file rules (`counts`, `cells`, with optional `cohort-`) | `rules/files/deriv/sequencing.yaml` |
+| `cohorts.tsv` (derivatives only) | `rules/files/common/tables.yaml`, `rules/tabular_data/derivatives/common_derivatives.yaml` |
+| `cohort-<label>/` at derivative root; `cohort` entity description | `rules/directories.yaml`, `objects/entities.yaml` |
+| Sidecar fields (`AssayType`, `CellOrNucleus`, `ReadStructure`, `Demultiplexing`, ...) | `objects/metadata.yaml`, `rules/sidecars/seq.yaml` |
+| Derivative sidecar fields (`ReferenceGenome`, `GenomeAnnotation`, `CellsFiltered`) | `rules/sidecars/derivatives/common_derivatives.yaml` |
+| `pool_id` column in `samples.tsv`; `cells.tsv` columns | `objects/columns.yaml`, `rules/tabular_data/...` |
+| `samples.tsv` required for `seq` datasets | `rules/checks/dataset.yaml` |
+
+Validated with the Deno `bids-validator` 3.1.0 against the exported draft schema
+(`bst export`), on a small example dataset (single-subject library, two hashed donors with
+`Demultiplexing`, `sourcedata/` pool, derivatives with per-sample and `cohort-all/` matrices and
+`cohorts.tsv`). Result: no errors. A deliberately broken copy was rejected for:
+missing `read-`, two sidecars at one level, bad `Demultiplexing.Method`, missing required
+sidecar field, and a `cohort_id` that doesn't match `cohort-<label>`.
+
+Validator 3.1.0 limitations found (not schema problems; worth reporting upstream):
+
+- It checks entity labels against the label format only, not against entity enums, so
+  `lib-adt` is not rejected (the `bidsschematools` regexes do reject it).
+- `dataset.modalities` is never populated from the files, so `SAMPLES_TSV_MISSING`
+  (already defined for microscopy, now also for `seq`) never fires.
+
+Notes and gaps:
+
+- No `lane-` entity yet (Q3). Until it is decided, lanes must be concatenated before conversion.
+- `SequencingDate` was dropped from the sidecar: BIDS records acquisition time in `scans.tsv`
+  (`acq_time`).
+- `Demultiplexing` is OPTIONAL in the schema with a "required if pooled" note; enforcing it
+  needs a check that reads `samples.tsv` (not written yet).
+- BAM/CRAM (`alignment`) and QC derivatives are not in the schema yet.
+- The `bidsschematools` regex helper only treats `sub-`/`ses-` as directory entities, so it
+  cannot model `cohort-<label>/` paths (nor existing `tpl-<label>/` paths). The Deno validator
+  accepts them.
+- Prettier: new and changed schema content is clean. `columns.yaml`, `metadata.yaml` and
+  `suffixes.yaml` already fail `prettier --check` on `master`, and running `prettier --write`
+  produces formatting that yamllint rejects, so do not run `make formatschema` blindly.
+- Not done: spec page; example dataset for `bids-examples`.
+
+## 10. Deliverables
 
 1. Settle the open questions above (issue or discussion with maintainers).
 2. Schema: `src/schema/objects/{datatypes,entities,suffixes,extensions,metadata,columns}.yaml`,

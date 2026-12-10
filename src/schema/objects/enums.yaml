@@ -79,6 +79,32 @@ _iEEGCoordSys:
     - $ref: objects.enums.ACPC.value
     - $ref: objects.enums.ScanRAS.value
     - $ref: objects.enums.Other.value
+cell_or_nucleus_cell:
+  value: cell
+  display_name: Cell
+  description: |
+    Whole cells were captured (single-cell RNA sequencing).
+cell_or_nucleus_nucleus:
+  value: nucleus
+  display_name: Nucleus
+  description: |
+    Isolated nuclei were captured (single-nucleus RNA sequencing).
+gene_expression_library:
+  value: gex
+  display_name: Gene expression library
+  description: |
+    A gene-expression (cDNA) library, as produced by single-cell or single-nucleus
+    RNA sequencing protocols.
+index_read_1:
+  value: I1
+  display_name: Index read 1
+  description: |
+    First index read (for example, the i7 sample index).
+index_read_2:
+  value: I2
+  display_name: Index read 2
+  description: |
+    Second index read (for example, the i5 sample index).
 left_hemisphere:
   value: 'L'
   display_name: Left Hemisphere
@@ -129,6 +155,23 @@ OneD:
   display_name: One-dimensional
   description: |
     One-dimensional MR acquisition.
+sequencing_read_1:
+  value: R1
+  display_name: Sequencing read 1
+  description: |
+    First sequencing read.
+    In droplet-based single-cell protocols this read usually holds the cell barcode and UMI.
+sequencing_read_2:
+  value: R2
+  display_name: Sequencing read 2
+  description: |
+    Second sequencing read.
+    In droplet-based single-cell protocols this read usually holds the cDNA insert.
+sequencing_read_3:
+  value: R3
+  display_name: Sequencing read 3
+  description: |
+    Third sequencing read, used by some protocols that write a barcode read to its own file.
 TwoD:
   value: 2D
   display_name: Two-dimensional

@@ -27,3 +27,30 @@ Descriptions:
         The corresponding label column is `desc_id`.
   index_columns: [desc_id]
   additional_columns: allowed
+
+Cohorts:
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - path == "/cohorts.tsv"
+  columns:
+    cohort_id: required
+    participant_id: required
+    session_id: optional
+    sample_id: optional
+  index_columns: [cohort_id, participant_id, session_id, sample_id]
+  additional_columns: allowed
+
+SeqCells:
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - suffix == "cells"
+    - extension == ".tsv"
+  columns:
+    cell_id: required
+    participant_id: required
+    session_id: optional
+    sample_id: required
+    pool_id: optional
+  index_columns: [cell_id]
+  additional_columns: allowed
