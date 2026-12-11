@@ -7,6 +7,19 @@ ave:
     File containing data averaged by segments of interest.
 
     Used by KIT, Yokogawa, and Ricoh MEG systems.
+bam:
+  value: .bam
+  display_name: BAM
+  description: |
+    A [BAM](https://samtools.github.io/hts-specs/SAMv1.pdf) file:
+    the binary, compressed form of a Sequence Alignment/Map (SAM) file,
+    holding sequencing reads and their alignments to a reference genome.
+bam_bai:
+  value: .bam.bai
+  display_name: BAM index
+  description: |
+    A BAM index file, allowing random access to a coordinate-sorted BAM file.
+    It MUST be accompanied by the `.bam` file of the same name.
 bdf:
   value: .bdf
   display_name: Biosemi Data Format
@@ -68,6 +81,19 @@ con:
     Raw continuous data from a KIT/Yokogawa/Ricoh MEG system.
 
     Successor to the `.sqd` extension for raw continuous data.
+cram:
+  value: .cram
+  display_name: CRAM
+  description: |
+    A [CRAM](https://samtools.github.io/hts-specs/CRAMv3.pdf) file:
+    a reference-based compressed alignment file.
+    Decoding it requires the reference genome it was compressed against.
+cram_crai:
+  value: .cram.crai
+  display_name: CRAM index
+  description: |
+    A CRAM index file, allowing random access to a coordinate-sorted CRAM file.
+    It MUST be accompanied by the `.cram` file of the same name.
 dat:
   value: .dat
   display_name: MEG Fine-Calibration Format

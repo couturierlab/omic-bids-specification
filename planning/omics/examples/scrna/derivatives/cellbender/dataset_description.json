@@ -1,0 +1,20 @@
+{
+  "Name": "CellBender ambient RNA removal",
+  "BIDSVersion": "1.11.3-dev",
+  "DatasetType": "derivative",
+  "GeneratedBy": [
+    {
+      "Name": "cellbender",
+      "Version": "0.3.2",
+      "Description": "cellbender remove-background"
+    }
+  ],
+  "SourceDatasets": [
+    {
+      "URL": "bids:cellranger:"
+    }
+  ],
+  "DatasetLinks": {
+    "cellranger": "../cellranger"
+  }
+}

@@ -41,3 +41,64 @@ seq_cells:
     library: required
     run: optional
     description: optional
+
+# Per-sample files only: these are never merged across samples, so no cohort-.
+seq_alignment:
+  selectors:
+    - dataset.dataset_description.DatasetType == 'derivative'
+  suffixes:
+    - alignment
+  extensions:
+    - .bam
+    - .bam.bai
+    - .cram
+    - .cram.crai
+    - .json
+  datatypes:
+    - seq
+  entities:
+    subject: required
+    session: optional
+    sample: required
+    acquisition: optional
+    library: required
+    run: optional
+    description: optional
+
+seq_molecules:
+  selectors:
+    - dataset.dataset_description.DatasetType == 'derivative'
+  suffixes:
+    - molecules
+  extensions:
+    - .h5
+    - .json
+  datatypes:
+    - seq
+  entities:
+    subject: required
+    session: optional
+    sample: required
+    acquisition: optional
+    library: required
+    run: optional
+    description: optional
+
+seq_qc:
+  selectors:
+    - dataset.dataset_description.DatasetType == 'derivative'
+  suffixes:
+    - qc
+  extensions:
+    - .tsv
+    - .json
+  datatypes:
+    - seq
+  entities:
+    subject: required
+    session: optional
+    sample: required
+    acquisition: optional
+    library: required
+    run: optional
+    description: optional

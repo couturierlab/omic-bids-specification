@@ -88,8 +88,19 @@ SeqCounts:
     ReferenceGenome: required
     GenomeAnnotation: recommended
     CellsFiltered: recommended
+    IncludeIntrons: recommended
+    AmbientRNARemoved: recommended
     Sources:
       level: recommended
       level_addendum: |
         For merged files in a `cohort-<label>` directory, list the per-sample count matrices
         that were combined.
+
+SeqAlignment:
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - suffix == "alignment"
+  fields:
+    ReferenceGenome: required
+    GenomeAnnotation: recommended

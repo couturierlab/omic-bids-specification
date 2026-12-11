@@ -1,0 +1,7 @@
+{
+  "ReferenceGenome": "GRCh38",
+  "GenomeAnnotation": "GENCODE v44",
+  "CellsFiltered": false,
+  "IncludeIntrons": false,
+  "AmbientRNARemoved": false
+}

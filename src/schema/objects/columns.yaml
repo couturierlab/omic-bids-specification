@@ -7,6 +7,15 @@ cell_id:
     In merged files combining several samples or pools, the cell barcode MUST be made unique,
     for example by prefixing it with the sample label.
   type: string
+cell_probability:
+  name: cell_probability
+  display_name: Cell probability
+  description: |
+    The probability, estimated by the processing software, that the barcode
+    contains a cell rather than ambient RNA only (for example, as reported by CellBender).
+  type: number
+  minimum: 0
+  maximum: 1
 cohort_id:
   name: cohort_id
   display_name: Cohort ID
@@ -192,6 +201,13 @@ duration:
   type: number
   unit: s
   minimum: 0
+metric:
+  name: metric
+  display_name: Metric
+  description: |
+    The name of a quality-control metric, as reported by the processing software
+    (for example, `"Estimated Number of Cells"`).
+  type: string
 pool_id:
   name: pool_id
   display_name: Pool ID
@@ -201,6 +217,16 @@ pool_id:
     The pooled reads are RECOMMENDED to be kept in `sourcedata/seq/pool-<label>/`.
   type: string
   pattern: ^pool-[0-9a-zA-Z+]+$
+value__qc:
+  name: value
+  display_name: Value
+  description: |
+    The value of the quality-control metric named in the `metric` column.
+    Numbers SHOULD be written without thousands separators or percent signs
+    (for example, `0.92` rather than `92%`).
+  anyOf:
+    - type: number
+    - type: string
 x_coordinate:
   name: x_coordinate
   display_name: Gaze x-coordinate

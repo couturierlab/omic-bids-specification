@@ -52,5 +52,18 @@ SeqCells:
     session_id: optional
     sample_id: required
     pool_id: optional
+    cell_probability: optional
   index_columns: [cell_id]
   additional_columns: allowed
+
+SeqQC:
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - suffix == "qc"
+    - extension == ".tsv"
+  columns:
+    metric: required
+    value__qc: required
+  index_columns: [metric]
+  additional_columns: not_allowed

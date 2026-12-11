@@ -1,4 +1,9 @@
 ---
+alignment:
+  value: alignment
+  display_name: Sequence alignment
+  description: |
+    Sequencing reads aligned to a reference genome, in BAM or CRAM format.
 cells:
   value: cells
   display_name: Cells
@@ -10,6 +15,19 @@ counts:
   display_name: Count matrix
   description: |
     A matrix of molecule (UMI) counts per feature (for example, gene) and per cell.
+molecules:
+  value: molecules
+  display_name: Molecule information
+  description: |
+    A per-molecule table recording, for each unique molecular identifier (UMI)
+    detected, its cell barcode, feature and read count
+    (for example, the 10x Genomics `molecule_info.h5` file).
+qc:
+  value: qc
+  display_name: Quality control metrics
+  description: |
+    A table of quality-control metrics reported by the processing software,
+    with one row per metric.
 scrna:
   value: scrna
   display_name: Single-cell RNA sequencing

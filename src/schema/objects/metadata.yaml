@@ -9,6 +9,13 @@ ACCELChannelCount:
     Number of acceleration channels.
   type: integer
   minimum: 0
+AmbientRNARemoved:
+  name: AmbientRNARemoved
+  display_name: Ambient RNA Removed
+  description: |
+    Whether the counts were corrected for ambient (cell-free) RNA
+    (for example, with CellBender `remove-background`).
+  type: boolean
 AnchorCoordinates:
   name: AnchorCoordinates
   display_name: Anchor Coordinates
@@ -2185,6 +2192,13 @@ InstitutionalDepartmentName:
     The department in the institution in charge of the equipment that produced
     the measurements.
   type: string
+IncludeIntrons:
+  name: IncludeIntrons
+  display_name: Include Introns
+  description: |
+    Whether reads mapping to introns were counted.
+    This is usually `true` for single-nucleus data.
+  type: boolean
 Instructions:
   name: Instructions
   display_name: Instructions

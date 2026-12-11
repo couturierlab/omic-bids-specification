@@ -127,6 +127,7 @@ SeqDerivativeSubjectOrCohort:
   selectors:
     - dataset.dataset_description.DatasetType == "derivative"
     - datatype == "seq"
+    - '!match(path, "/$")'
   checks:
     - '"sub" in entities || "cohort" in entities'
     - '!("sub" in entities && "cohort" in entities)'

@@ -1,0 +1,10 @@
+{
+  "ReferenceGenome": "GRCh38",
+  "GenomeAnnotation": "GENCODE v44",
+  "CellsFiltered": false,
+  "IncludeIntrons": false,
+  "AmbientRNARemoved": true,
+  "Sources": [
+    "bids:cellranger:sub-03/ses-01/seq/sub-03_ses-01_sample-blood01_lib-gex_desc-raw_counts.h5"
+  ]
+}

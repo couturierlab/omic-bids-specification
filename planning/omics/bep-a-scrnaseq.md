@@ -136,8 +136,8 @@ Notes:
 | extension | `.fastq.gz` | raw reads |
 | column (`samples.tsv`) | `pool_id` | pool the sample's cells were sequenced in |
 | directory rule | `cohort-<label>/` at derivative root | today `cohort` is only allowed inside `tpl-<label>/` (`src/schema/rules/directories.yaml`); allow it as a top-level, `sub`-like folder in derivatives |
-| derivative suffixes | `counts`, `cells`, `alignment`, `qc` | processed outputs |
-| derivative extensions | `.h5`, `.h5ad`, `.mtx.gz` (+ `barcodes.tsv.gz`, `features.tsv.gz`), `.bam`, `.cram` | |
+| derivative suffixes | `counts`, `cells`, `alignment`, `molecules`, `qc` | processed outputs |
+| derivative extensions | `.h5`, `.h5ad`, `.bam`, `.bam.bai`, `.cram`, `.cram.crai` (no MTX directories) | |
 
 Entity order (draft): `sub`, `ses`, `sample`, `acq`, `lib`, `run`, `lane`, `read`.
 Check this against the global entity order in `src/schema/rules/entities.yaml`.
@@ -211,7 +211,7 @@ derivatives/cellranger/
     sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json
     sub-01_ses-01_sample-ctx01_lib-gex_cells.tsv
     sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam
-    sub-01_ses-01_sample-ctx01_lib-gex_qc.json
+    sub-01_ses-01_sample-ctx01_lib-gex_qc.tsv
   sub-02/...
   cohort-all/
     seq/
@@ -268,6 +268,9 @@ derivatives/cellranger/
 | 2026-12-10 | Scope stays GEX-only: CITE-seq/`adt` and other feature-barcode libraries are out, alongside multiome and spatial; the spec page says so. |
 | 2026-12-10 | Derivatives are documented on the modality page for now. |
 | 2026-12-10 | Q3: new OPTIONAL `lane-<index>` entity (after `run`, before `read`) on FASTQ files; all-or-none within a library; not on sidecars or derivatives. |
+| 2026-12-10 | Derivatives: one derivative dataset per tool (`cellranger`, `cellbender`); CellBender refers to Cell Ranger's raw matrix via `DatasetLinks` and `Sources`. Only `cellranger count` is covered (not `multi`). |
+| 2026-12-10 | Native tool outputs are kept unchanged in a hidden `.source/<run-id>/` directory next to the BIDS files (`sub-*/[ses-*/]seq/.source/`), not in `sourcedata/` and not in a bidsignored `source/`; BIDS-named files are relative symlinks to them. Converted files (`qc.tsv`, `cells.tsv`) are regular files. |
+| 2026-12-10 | In scope: raw/filtered counts, BAM/CRAM + index, `molecule_info.h5`, metrics; CellBender denoised (all droplets and cells only), cell calls, metrics. Out of scope: HTML reports (kept in `.source/` only), `.cloupe`, Cell Ranger `analysis/`, MTX directories, CellBender posterior. |
 | 2026-12-10 | One sidecar per library (`..._lib-gex_scrna.json`), with no `read-`; a sample-level and a library-level sidecar can't both exist in one directory (required by the inheritance principle, found during validation). |
 
 ## 9. Schema draft status
@@ -310,7 +313,18 @@ Notes and gaps:
   (`acq_time`).
 - `Demultiplexing` is OPTIONAL in the schema with a "required if pooled" note; it is enforced by
   `SEQ_DEMULTIPLEXING_MISSING`, which needs the new `subject.samples` context (see below).
-- BAM/CRAM (`alignment`) and QC derivatives are not in the schema yet.
+- Derivatives for Cell Ranger (`count`) and CellBender (`remove-background`) are in the schema
+  and spec page: `alignment` (.bam/.bam.bai/.cram/.cram.crai), `molecules` (.h5), `qc` (.tsv,
+  `metric`/`value` columns), plus `IncludeIntrons` and `AmbientRNARemoved` on count matrices and
+  a `cell_probability` column in `cells.tsv`. The example dataset has both derivative datasets,
+  with native outputs in a hidden `sub-*/ses-*/seq/.source/<run-id>/` directory and BIDS-named
+  symlinks beside them. Hidden files and directories are not validated (common principles,
+  "Filenames"), so no schema rule or `.bidsignore` is needed and `--recursive` works; validator
+  3.1.0 follows the links and still reports a broken one as `SYMLINK_BROKEN`. Risk: some copy
+  and upload tools skip hidden directories, leaving dangling links; the spec page warns about it.
+- `qc` is a TSV rather than JSON because the validator flags any JSON that no data file loads
+  as a sidecar (`SIDECAR_WITHOUT_DATAFILE`); only `dataset_description.json` and
+  `genetic_info.json` are exempt.
 - The `bidsschematools` regex helper only treats `sub-`/`ses-` as directory entities, so it
   cannot model `cohort-<label>/` paths (nor existing `tpl-<label>/` paths). The Deno validator
   accepts them.

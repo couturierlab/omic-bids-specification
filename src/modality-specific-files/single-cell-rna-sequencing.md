@@ -318,11 +318,15 @@ Such columns SHOULD be described in `samples.json`.
 
 ## Derivatives
 
-This section describes the most common processed outputs:
-count matrices and per-cell tables.
-Alignments and quality-control reports are not yet covered.
+This section describes the most common processed outputs of single-cell RNA sequencing:
+count matrices, per-cell tables, alignments, per-molecule tables and quality-control metrics.
 The pipeline that produced the outputs is recorded with `GeneratedBy` in the derivative
 dataset's [`dataset_description.json`](../modality-agnostic-files/dataset-description.md#derived-dataset-and-pipeline-description).
+Each processing tool SHOULD have its own derivative dataset
+(for example, `derivatives/cellranger/` and `derivatives/cellbender/`);
+a dataset that processes the outputs of another one SHOULD list it in `SourceDatasets`
+and `DatasetLinks`, and refer to its files with [BIDS URIs](../common-principles.md#bids-uri)
+in `Sources`.
 
 Processing is done per subject, from the demultiplexed per-subject FASTQ files;
 there are no pool-level count matrices.
@@ -335,13 +339,131 @@ Template:
     sub-<label>/
         [ses-<label>/]
             seq/
+                [.source/]
                 sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_counts.<h5|h5ad|json>
                 sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_cells.<tsv|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_alignment.<bam|bam.bai|cram|cram.crai|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_molecules.<h5|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_qc.<tsv|json>
     cohort-<label>/
         seq/
             cohort-<label>[_acq-<label>]_lib-<label>[_desc-<label>]_counts.<h5|h5ad|json>
             cohort-<label>[_acq-<label>]_lib-<label>[_desc-<label>]_cells.<tsv|json>
 ```
+
+### Native pipeline outputs
+
+Processing tools write their outputs in their own layout and with their own filenames.
+These native outputs MAY be kept, unchanged, in a hidden `.source/` directory next to the
+BIDS files that are made from them (`sub-<label>/[ses-<label>/]seq/.source/`),
+in one directory per library
+(for example, `.source/sub-01_ses-01_sample-ctx01_lib-gex/`, as given to
+`cellranger count --id`).
+As a hidden directory, `.source/` is not subject to BIDS validation
+(see [Filenames](../common-principles.md#filenames)).
+The BIDS-named files MAY then be symbolic links to the native files.
+Symbolic links SHOULD be relative, so that the derivative dataset can be moved or copied as a
+whole.
+Files that are converted rather than renamed, such as quality-control tables and cell tables,
+MUST be regular files.
+
+Native outputs that have no BIDS equivalent, such as HTML reports, Loupe files (`.cloupe`)
+or log files, are kept in `.source/` only.
+
+!!! warning "Copying datasets with hidden directories"
+
+    Some file browsers, shell globs and upload tools skip hidden directories.
+    If `.source/` is left behind when a dataset is copied or shared,
+    the symbolic links to it are broken.
+    Validators report broken links as errors.
+
+For example, Cell Ranger outputs map to BIDS files as follows:
+
+| Cell Ranger output (`outs/`)                               | BIDS file                                |
+| ---------------------------------------------------------- | ---------------------------------------- |
+| `raw_feature_bc_matrix.h5`                                 | `*_desc-raw_counts.h5`                   |
+| `filtered_feature_bc_matrix.h5`                            | `*_desc-filtered_counts.h5`              |
+| `possorted_genome_bam.bam`, `possorted_genome_bam.bam.bai` | `*_alignment.bam`, `*_alignment.bam.bai` |
+| `molecule_info.h5`                                         | `*_molecules.h5`                         |
+| `metrics_summary.csv`                                      | `*_qc.tsv` (converted)                   |
+| `web_summary.html`, `cloupe.cloupe`, `analysis/`           | (`.source/` only)                        |
+
+and CellBender `remove-background` outputs as follows:
+
+| CellBender output                                    | BIDS file                           |
+| ---------------------------------------------------- | ----------------------------------- |
+| `output.h5`                                          | `*_desc-denoised_counts.h5`         |
+| `output_filtered.h5`                                 | `*_desc-denoisedfiltered_counts.h5` |
+| `output_cell_barcodes.csv` (with cell probabilities) | `*_cells.tsv` (converted)           |
+| `output_metrics.csv`                                 | `*_qc.tsv` (converted)              |
+| `output_report.html`, `output_posterior.h5`, logs    | (`.source/` only)                   |
+
+<!-- This block generates a file tree.
+A guide for using macros can be found at
+ https://github.com/bids-standard/bids-specification/blob/master/macros_doc.md
+-->
+{{ MACROS___make_filetree_example(
+   {
+   "derivatives": {
+      "cellbender": {
+         "dataset_description.json": "",
+         "sub-01": {
+            "ses-01": {
+               "seq": {
+                  ".source": {
+                     "sub-01_ses-01_sample-ctx01_lib-gex": {
+                        "output.h5": "",
+                        "output_cell_barcodes.csv": "",
+                        "output_filtered.h5": "",
+                        "output_metrics.csv": "",
+                        "output_report.html": "",
+                        },
+                     },
+                  "sub-01_ses-01_sample-ctx01_lib-gex_cells.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-denoised_counts.h5": "-> .source/.../output.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-denoised_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-denoisedfiltered_counts.h5": "-> .source/.../output_filtered.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-denoisedfiltered_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_qc.tsv": "",
+                  },
+               },
+            },
+         },
+      "cellranger": {
+         "dataset_description.json": "",
+         "sub-01": {
+            "ses-01": {
+               "seq": {
+                  ".source": {
+                     "sub-01_ses-01_sample-ctx01_lib-gex": {
+                        "outs": {
+                           "filtered_feature_bc_matrix.h5": "",
+                           "metrics_summary.csv": "",
+                           "molecule_info.h5": "",
+                           "possorted_genome_bam.bam": "",
+                           "possorted_genome_bam.bam.bai": "",
+                           "raw_feature_bc_matrix.h5": "",
+                           "web_summary.html": "",
+                           },
+                        },
+                     },
+                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam": "-> .source/.../outs/possorted_genome_bam.bam",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam.bai": "-> .source/.../outs/possorted_genome_bam.bam.bai",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_cells.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.h5": "-> .source/.../outs/filtered_feature_bc_matrix.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-raw_counts.h5": "-> .source/.../outs/raw_feature_bc_matrix.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-raw_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_molecules.h5": "-> .source/.../outs/molecule_info.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-gex_qc.tsv": "",
+                  },
+               },
+            },
+         },
+      },
+   }
+) }}
 
 ### Count matrices
 
@@ -349,7 +471,10 @@ A count matrix (`counts`) holds molecule (UMI) counts per feature and per cell.
 It MUST be stored either in the 10x Genomics feature-barcode matrix HDF5 layout (`.h5`)
 or as an [AnnData](https://anndata.readthedocs.io/) file (`.h5ad`).
 The [`desc-<label>`](../appendices/entities.md#desc) entity MAY be used to distinguish
-variants of a matrix, such as `desc-raw` and `desc-filtered`.
+variants of a matrix, such as `desc-raw` and `desc-filtered`, or `desc-denoised` for a matrix
+corrected for ambient RNA.
+The sidecar fields below record what distinguishes the variants, so tools do not need to
+interpret `desc-<label>`.
 
 <!-- This block generates a metadata table.
 These tables are defined in
@@ -361,14 +486,82 @@ A guide for using macros can be found at
 -->
 {{ MACROS___make_sidecar_table("derivatives.common_derivatives.SeqCounts") }}
 
-Example (`sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json`):
+Example from Cell Ranger (`sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json`):
 
 ```JSON
 {
     "ReferenceGenome": "GRCh38",
     "GenomeAnnotation": "GENCODE v44",
-    "CellsFiltered": true
+    "CellsFiltered": true,
+    "IncludeIntrons": true,
+    "AmbientRNARemoved": false
 }
+```
+
+Example from CellBender, run on the Cell Ranger raw matrix
+(`sub-01_ses-01_sample-ctx01_lib-gex_desc-denoisedfiltered_counts.json`):
+
+```JSON
+{
+    "ReferenceGenome": "GRCh38",
+    "GenomeAnnotation": "GENCODE v44",
+    "CellsFiltered": true,
+    "IncludeIntrons": true,
+    "AmbientRNARemoved": true,
+    "Sources": [
+        "bids:cellranger:sub-01/ses-01/seq/sub-01_ses-01_sample-ctx01_lib-gex_desc-raw_counts.h5"
+    ]
+}
+```
+
+### Alignments
+
+Aligned reads (`alignment`) MUST be stored as coordinate-sorted BAM (`.bam`) or CRAM (`.cram`)
+files.
+An index file (`.bam.bai` or `.cram.crai`) with the same name SHOULD be provided.
+A CRAM file can only be decoded with the reference genome it was compressed against,
+which SHOULD be identified in the sidecar.
+
+<!-- This block generates a metadata table.
+These tables are defined in
+  src/schema/rules/sidecars
+The definitions of the fields specified in these tables may be found in
+  src/schema/objects/metadata.yaml
+A guide for using macros can be found at
+ https://github.com/bids-standard/bids-specification/blob/master/macros_doc.md
+-->
+{{ MACROS___make_sidecar_table("derivatives.common_derivatives.SeqAlignment") }}
+
+### Molecule information
+
+A per-molecule table (`molecules`) records, for each detected molecule, its cell barcode,
+UMI, feature and read count.
+It is needed, for example, to aggregate libraries with Cell Ranger `aggr` or to downsample
+by read depth.
+It MUST be stored in the 10x Genomics molecule info HDF5 layout (`.h5`).
+
+### Quality-control metrics
+
+Quality-control metrics reported by the processing software are stored in a two-column
+table (`qc.tsv`), with one row per metric.
+Metric names SHOULD be kept as the software reports them.
+
+<!-- This block generates a columns table.
+The definitions of these fields can be found in
+  src/schema/rules/tabular_data
+and a guide for using macros can be found at
+ https://github.com/bids-standard/bids-specification/blob/master/macros_doc.md
+-->
+{{ MACROS___make_columns_table("derivatives.common_derivatives.SeqQC") }}
+
+Example, converted from Cell Ranger's `metrics_summary.csv`:
+
+```tsv
+metric	value
+Estimated Number of Cells	5021
+Mean Reads per Cell	48210
+Median Genes per Cell	2210
+Sequencing Saturation	0.712
 ```
 
 ### Cell tables
@@ -376,6 +569,8 @@ Example (`sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json`):
 A cell table (`cells.tsv`) has one row per cell, giving the subject, session and sample
 each cell came from, and MAY hold any per-cell metadata, such as quality-control metrics
 or cell-type labels.
+Tools that call cells, such as CellBender, SHOULD report the probability that each barcode
+holds a cell in the `cell_probability` column.
 
 <!-- This block generates a columns table.
 The definitions of these fields can be found in
@@ -490,4 +685,5 @@ cohort-all	sub-03	n/a	n/a
         needs its own `desc-<label>` convention, separate from plain concatenation
         (`desc-merged`).
 
-    -   **Further derivatives.** Alignments (BAM/CRAM) and quality-control reports.
+    -   **Reports.** HTML reports (for example, Cell Ranger `web_summary.html`) have no BIDS
+        file type; they are kept in `.source/` only.
