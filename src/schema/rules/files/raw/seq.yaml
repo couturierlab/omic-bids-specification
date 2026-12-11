@@ -11,9 +11,11 @@ scrna:
     $ref: meta.templates.raw.recording.entities
     sample: required
     library: required
+    lane: optional
     read: required
 
-# One sidecar applies to all reads of a library, so `read-` is not used in sidecar names.
+# One sidecar applies to all reads and lanes of a library, so `read-` and `lane-` are not
+# used in sidecar names.
 # `lib-` MAY be omitted when the sidecar applies to every library of the sample;
 # per the inheritance principle, only one sidecar may apply at one directory level.
 scrna_sidecar:

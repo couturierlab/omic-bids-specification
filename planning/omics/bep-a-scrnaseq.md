@@ -113,7 +113,9 @@ Notes:
   BEP C, possibly `atac` in BEP B, and `hto` / `adt` / `crispr` if feature-barcode libraries
   are added).
 - `read-` is REQUIRED on FASTQ files: `R1`, `R2`, `R3`, `I1`, `I2`.
-- `lane-` is OPTIONAL and still undecided (Q3).
+- `lane-` is OPTIONAL (Q3, decided): used on every FASTQ of a library when its reads are kept
+  split by lane, omitted when lanes were concatenated. Never on sidecars; `run-` MUST NOT be used
+  for lanes.
 - Suffix = assay (`scrna`). Sidecars never carry `read-`: one sidecar applies to all reads of a
   library. The sidecar is RECOMMENDED to carry `lib-` (`..._lib-gex_scrna.json`). It MAY omit
   `lib-` to cover every library of the sample, but a sample-level and a library-level sidecar
@@ -129,7 +131,7 @@ Notes:
 | datatype | `seq` | sequencing-based data (shared with BEPs B and C) |
 | entity | `lib` | library type, fixed list: `gex` (later BEPs extend it) |
 | entity | `read` | FASTQ read type: `R1`, `R2`, `R3`, `I1`, `I2` |
-| entity | `lane` | sequencer lane, **TBD** (Q3) |
+| entity | `lane` | sequencer lane, index, OPTIONAL on FASTQs |
 | suffix | `scrna` | single-cell / single-nucleus RNA-seq |
 | extension | `.fastq.gz` | raw reads |
 | column (`samples.tsv`) | `pool_id` | pool the sample's cells were sequenced in |
@@ -239,8 +241,6 @@ derivatives/cellranger/
 
 ## 7. Open questions
 
-- **Q3: Lanes** *(user to decide)*. New `lane-` entity vs requiring lanes to be merged before
-  conversion vs reusing `split-`/`chunk-`.
 - **Q6: Controlled access.** What is the minimum a public BIDS dataset must contain when FASTQs
   are withheld?
 - **Q13: Merged vs integrated matrices.** Is a batch-corrected / integrated matrix a separate
@@ -265,6 +265,9 @@ derivatives/cellranger/
 | 2026-12-10 | Q11: merged multi-donor derivatives go in `cohort-<label>/` folders at the derivative root, reusing the `cohort` entity. |
 | 2026-12-10 | Q12: membership is a `cohorts.tsv` at the derivative root; rows can list subjects, sessions or individual samples. |
 | 2026-12-10 | Q13: merged vs integrated `desc-` labels stays open. |
+| 2026-12-10 | Scope stays GEX-only: CITE-seq/`adt` and other feature-barcode libraries are out, alongside multiome and spatial; the spec page says so. |
+| 2026-12-10 | Derivatives are documented on the modality page for now. |
+| 2026-12-10 | Q3: new OPTIONAL `lane-<index>` entity (after `run`, before `read`) on FASTQ files; all-or-none within a library; not on sidecars or derivatives. |
 | 2026-12-10 | One sidecar per library (`..._lib-gex_scrna.json`), with no `read-`; a sample-level and a library-level sidecar can't both exist in one directory (required by the inheritance principle, found during validation). |
 
 ## 9. Schema draft status
@@ -301,7 +304,8 @@ Validator 3.1.0 limitations found (not schema problems; worth reporting upstream
 
 Notes and gaps:
 
-- No `lane-` entity yet (Q3). Until it is decided, lanes must be concatenated before conversion.
+- `lane-` entity added (Q3). The example's `sub-01` library is split over two lanes. The
+  all-or-none rule within a library is stated in the spec but not enforced by the validator.
 - `SequencingDate` was dropped from the sidecar: BIDS records acquisition time in `scans.tsv`
   (`acq_time`).
 - `Demultiplexing` is OPTIONAL in the schema with a "required if pooled" note; enforcing it
@@ -313,7 +317,15 @@ Notes and gaps:
 - Prettier: new and changed schema content is clean. `columns.yaml`, `metadata.yaml` and
   `suffixes.yaml` already fail `prettier --check` on `master`, and running `prettier --write`
   produces formatting that yamllint rejects, so do not run `make formatschema` blindly.
-- Not done: spec page; example dataset for `bids-examples`.
+- Spec page drafted: `src/modality-specific-files/single-cell-rna-sequencing.md` (nav entry in
+  `mkdocs.yml`). Tables and the raw filename template come from the schema; the derivative
+  template is hand-written, since the `deriv` filename-template renderer can't handle
+  `cohort-<label>/` and fails on derivative rules without `datatypes`. Derivatives sit on this
+  page for now and can move to `src/derivatives/` later.
+- `Demultiplexing` sub-fields are defined as `*__Demultiplexing` metadata objects (as with
+  `GeneratedBy`) so the spec can render them; `Software`, `SoftwareVersion`, `SourceFiles` and
+  `CellsAssigned` are RECOMMENDED inside the object.
+- Not done: example dataset for `bids-examples`.
 
 ## 10. Deliverables
 

@@ -60,7 +60,7 @@ parallel by anyone who wants to.
    given by the suffix (`_scrna`, ...). B and C extend it rather than adding folders.
 2. **Library identity.** *Decided:* a `lib-` entity with a fixed value list. A defines only
    `gex`; BEP C adds `sb`, BEP B may add `atac`.
-3. **Reads and lanes.** *Decided:* `read-` entity, required on FASTQs. `lane-` still open.
+3. **Reads and lanes.** *Decided:* `read-` entity, required on FASTQs. `lane-<index>` OPTIONAL, for reads kept split by lane.
 4. **Pooled libraries.** *Decided:* pooled FASTQs live in `sourcedata/` (like DICOM); raw data
    are per-subject demultiplexed FASTQs; `pool_id` in `samples.tsv` plus a sidecar
    `Demultiplexing` object record where they came from.

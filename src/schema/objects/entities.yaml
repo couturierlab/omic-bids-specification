@@ -192,6 +192,18 @@ label:
     This entity is only applicable to derivative data.
   type: string
   format: label
+lane:
+  name: lane
+  display_name: Lane
+  description: |
+    The sequencer lane (flow cell lane) the reads in the file were sequenced on,
+    as an index starting at 1.
+    Libraries are often sequenced on several lanes, and the sequencer's demultiplexing
+    software writes one set of FASTQ files per lane.
+    If a library's reads are split across lanes, each file MUST carry the `lane-<index>` entity;
+    if the reads were concatenated across lanes, the entity MUST be omitted.
+  type: string
+  format: index
 library:
   name: lib
   display_name: Library

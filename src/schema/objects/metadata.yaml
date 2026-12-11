@@ -196,7 +196,7 @@ AssayOntologyTerm:
   display_name: Assay Ontology Term
   description: |
     A term from the [Experimental Factor Ontology (EFO)](https://www.ebi.ac.uk/efo/)
-    identifying the assay, given as a CURIE (for example, `"EFO:0000000"`).
+    identifying the assay, given as a CURIE (for example, `"EFO:0009922"`).
   type: string
 AssayType:
   name: AssayType
@@ -914,38 +914,87 @@ Demultiplexing:
   description: |
     How the reads in this file were separated from a pooled library holding cells from
     several subjects.
-    `PoolID` is the `pool-<label>` the cells were sequenced in (matching `pool_id` in
-    `samples.tsv`).
-    `Method` is one of `"cell hashing"`, `"genotype"` or `"cell hashing + genotype"`.
-    `SourceFiles` lists the pooled files used, as paths relative to the dataset root
-    (usually under `sourcedata/`).
   type: object
   required: [PoolID, Method]
+  recommended: [Software, SoftwareVersion, SourceFiles, CellsAssigned]
   properties:
     PoolID:
-      type: string
-      pattern: ^pool-[0-9a-zA-Z+]+$
+      $ref: objects.metadata.PoolID__Demultiplexing
     Method:
-      type: string
-      enum:
-        - cell hashing
-        - genotype
-        - cell hashing + genotype
+      $ref: objects.metadata.Method__Demultiplexing
     Software:
-      type: string
+      $ref: objects.metadata.Software__Demultiplexing
     SoftwareVersion:
-      type: string
+      $ref: objects.metadata.SoftwareVersion__Demultiplexing
     Parameters:
-      type: string
+      $ref: objects.metadata.Parameters__Demultiplexing
     SourceFiles:
-      type: array
-      items:
-        type: string
+      $ref: objects.metadata.SourceFiles__Demultiplexing
     HashtagReference:
-      type: string
+      $ref: objects.metadata.HashtagReference__Demultiplexing
     CellsAssigned:
-      type: integer
-      minimum: 0
+      $ref: objects.metadata.CellsAssigned__Demultiplexing
+CellsAssigned__Demultiplexing:
+  name: CellsAssigned
+  display_name: Cells Assigned
+  description: |
+    The number of cell barcodes from the pool that were assigned to this subject.
+  type: integer
+  minimum: 0
+HashtagReference__Demultiplexing:
+  name: HashtagReference
+  display_name: Hashtag Reference
+  description: |
+    For cell hashing, the path, relative to the dataset root, of the file that maps
+    hashtag oligonucleotides (HTOs) to subjects or samples.
+  type: string
+Method__Demultiplexing:
+  name: Method
+  display_name: Demultiplexing Method
+  description: |
+    How cells were assigned to subjects:
+    by cell hashing (`"cell hashing"`), by genotype (`"genotype"`), or by both
+    (`"cell hashing + genotype"`).
+  type: string
+  enum:
+    - cell hashing
+    - genotype
+    - cell hashing + genotype
+Parameters__Demultiplexing:
+  name: Parameters
+  display_name: Demultiplexing Parameters
+  description: |
+    The parameters or command line used to run the demultiplexing software.
+  type: string
+PoolID__Demultiplexing:
+  name: PoolID
+  display_name: Pool ID
+  description: |
+    The pool the cells were sequenced in, of the form `pool-<label>`.
+    It MUST match the `pool_id` of the sample in `samples.tsv`.
+  type: string
+  pattern: ^pool-[0-9a-zA-Z+]+$
+Software__Demultiplexing:
+  name: Software
+  display_name: Demultiplexing Software
+  description: |
+    Name of the software used to demultiplex the pool (for example, `"cellranger multi"`).
+  type: string
+SoftwareVersion__Demultiplexing:
+  name: SoftwareVersion
+  display_name: Demultiplexing Software Version
+  description: |
+    Version of the software used to demultiplex the pool.
+  type: string
+SourceFiles__Demultiplexing:
+  name: SourceFiles
+  display_name: Demultiplexing Source Files
+  description: |
+    The pooled files or directories used for demultiplexing,
+    as paths relative to the dataset root (usually under `sourcedata/`).
+  type: array
+  items:
+    type: string
 Density:
   name: Density
   display_name: Density
