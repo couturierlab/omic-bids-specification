@@ -11,5 +11,20 @@
     "I1": 10,
     "I2": 10,
     "R2": 50
+  },
+  "ReadContents": {
+    "R1": [
+      "cell barcode",
+      "UMI"
+    ],
+    "I1": [
+      "sample index"
+    ],
+    "I2": [
+      "sample index"
+    ],
+    "R2": [
+      "spatial barcode"
+    ]
   }
 }

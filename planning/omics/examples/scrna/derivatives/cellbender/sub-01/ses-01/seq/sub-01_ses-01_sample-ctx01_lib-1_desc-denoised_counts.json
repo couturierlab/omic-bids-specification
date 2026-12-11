@@ -1,6 +1,9 @@
 {
   "ReferenceGenome": "GRCh38",
   "GenomeAnnotation": "GENCODE v44",
+  "FeatureTypes": [
+    "Gene Expression"
+  ],
   "CellsFiltered": false,
   "IncludeIntrons": true,
   "AmbientRNARemoved": true,

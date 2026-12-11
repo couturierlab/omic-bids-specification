@@ -12,6 +12,21 @@
     "I2": 10,
     "R2": 90
   },
+  "ReadContents": {
+    "R1": [
+      "cell barcode",
+      "UMI"
+    ],
+    "I1": [
+      "sample index"
+    ],
+    "I2": [
+      "sample index"
+    ],
+    "R2": [
+      "cDNA"
+    ]
+  },
   "AssayOntologyTerm": "EFO:0009922",
   "SoftwareVersions": "BCL Convert 4.2"
 }

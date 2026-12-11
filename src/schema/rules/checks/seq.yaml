@@ -76,6 +76,61 @@ LaneMixed:
         "dataset"
       ) == 0
 
+# Runs are all-or-none within a library: if this file carries run-<index>, the same file
+# without it must not exist. The run-less name is built by cutting everything from `_run-` on
+# off the path and appending the rest of the name; `_run-` is 5 characters. Only the exact
+# counterpart (same lane, same read) is looked up.
+RunMixedWithLane:
+  issue:
+    code: SEQ_RUN_MIXED
+    message: |
+      This library has FASTQ files both with and without the 'run-<index>' entity.
+      If the sequencing runs of a library are kept apart, every FASTQ file of the library
+      MUST carry 'run-<index>'.
+    level: error
+  selectors:
+    - datatype == "seq"
+    - extension == ".fastq.gz"
+    - '"run" in entities'
+    - '"lane" in entities'
+    - '"read" in entities'
+  checks:
+    - |
+      exists(
+        substr(
+          path, 1,
+          length(path)
+            - length(entities.run + entities.lane + entities.read + suffix + extension) - 18
+        )
+          + "_lane-" + entities.lane + "_read-" + entities.read + "_" + suffix + extension,
+        "dataset"
+      ) == 0
+
+RunMixed:
+  issue:
+    code: SEQ_RUN_MIXED
+    message: |
+      This library has FASTQ files both with and without the 'run-<index>' entity.
+      If the sequencing runs of a library are kept apart, every FASTQ file of the library
+      MUST carry 'run-<index>'.
+    level: error
+  selectors:
+    - datatype == "seq"
+    - extension == ".fastq.gz"
+    - '"run" in entities'
+    - '!("lane" in entities)'
+    - '"read" in entities'
+  checks:
+    - |
+      exists(
+        substr(
+          path, 1,
+          length(path) - length(entities.run + entities.read + suffix + extension) - 12
+        )
+          + "_read-" + entities.read + "_" + suffix + extension,
+        "dataset"
+      ) == 0
+
 # Derivatives: merged multi-subject files live in cohort-<label>/ at the dataset root.
 CohortsTSVMissing:
   issue:
@@ -132,3 +187,21 @@ SeqDerivativeSubjectOrCohort:
   checks:
     - '"sub" in entities || "cohort" in entities'
     - '!("sub" in entities && "cohort" in entities)'
+
+# Files without lib-<index> combine several reactions; each cell must name its reaction.
+CellsLibraryIDMissing:
+  issue:
+    code: SEQ_CELLS_LIBRARY_ID_MISSING
+    message: |
+      This cell table combines several reactions (its filename has no 'lib-<index>' entity),
+      but it has no 'library_id' column.
+      The 'library_id' column is REQUIRED so that each cell can be traced back to its reaction.
+    level: error
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - suffix == "cells"
+    - extension == ".tsv"
+    - '!("lib" in entities)'
+  checks:
+    - columns.library_id != null

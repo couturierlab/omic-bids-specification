@@ -200,8 +200,9 @@ lane:
     as an index starting at 1.
     Libraries are often sequenced on several lanes, and the sequencer's demultiplexing
     software writes one set of FASTQ files per lane.
-    If a library's reads are split across lanes, each file MUST carry the `lane-<index>` entity;
-    if the reads were concatenated across lanes, the entity MUST be omitted.
+    If the reads of a library from one sequencing run are split across lanes, each file of
+    that library and run MUST carry the `lane-<index>` entity;
+    if they were concatenated across lanes, the entity MUST be omitted.
   type: string
   format: index
 library:
@@ -215,7 +216,10 @@ library:
     Libraries prepared from the same reaction (for example, the gene-expression and ATAC
     libraries of a multiome experiment) share the same `lib-<index>`;
     the type of library is given by the suffix.
-    The entity MUST be used even when the sample has a single reaction (`lib-1`).
+    Indices are unique within a sample, whatever the `acq-<label>` entity.
+    The entity MUST be used on raw data files even when the sample has a single reaction
+    (`lib-1`); sidecars that apply to every reaction of a sample, and derivative files that
+    combine several reactions, omit it.
   type: string
   format: index
 modality:

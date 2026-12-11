@@ -62,14 +62,23 @@ parallel by anyone who wants to.
    `sb`); `lib-<index>` (REQUIRED) names the reaction (GEM well, Flex probe-barcode
    partition), shared by all libraries of that reaction. A multiome or Trekker reaction is
    several libraries with the same `sample-` and `lib-`. Aligned reads keep the raw suffix
-   (`_scrna.bam`).
+   (`_scrna.bam`). `lib-` is numbered within a sample; `acq-` is a descriptive label only.
+   `AssayType` describes one library; shared `sample-`/`lib-` is what links an experiment.
+   Merged cell tables carry a `library_id` column so each cell traces back to its reaction.
 3. **Reads, lanes and runs.** *Decided:* `read-` entity, required on FASTQs. `run-<index>`
    OPTIONAL, for sequencing runs of one library (re-sequencing). `lane-<index>` OPTIONAL, for
-   reads of a run kept split by lane.
+   reads of a run kept split by lane. Read labels are kept as the FASTQ-writing software
+   wrote them; `ReadContents` records each read's role (cell barcode, UMI, cDNA, ...).
 4. **Pooled libraries.** *Decided:* pooled FASTQs live in `sourcedata/` (like DICOM); raw data
    are per-subject demultiplexed FASTQs; `pool_id` in `samples.tsv` plus a sidecar
-   `Demultiplexing` object record where they came from.
+   `Demultiplexing` object record where they came from. A sample is in at most one pool;
+   aliquots loaded into different pools are separate samples (`derived_from`).
    Merged multi-donor derivatives go in `cohort-<label>/` folders at the derivative root.
+   *Why reuse `cohort`:* the entity already means "a group of subjects/sessions combined into
+   one derivative" (template cohorts); here it plays the same role for count matrices.
+   The alternative, a new entity, would add a second name for the same idea. Expect maintainers
+   to ask about this; the answer is that the `cohort-<label>/` directory and `cohorts.tsv` are
+   only used by derivatives, and nothing changes for templates.
 5. **Non-human and in vitro subjects.** Cell lines, organoids and cultures (common for MEA and
    scRNA-seq). Check how far `participants.tsv` (`species`, `strain`) and `samples.tsv`
    (`sample_type` already includes `cell line`, `in vitro differentiated cells`, `organoid`)
@@ -79,6 +88,25 @@ parallel by anyone who wants to.
    Genetic Descriptor pointing to where the raw reads are stored.
 7. **Ontologies.** Prefer CURIEs from UBERON (tissue), CL (cell type), EFO (assay),
    NCBITaxon (species), MONDO (disease) in `samples.tsv` and sidecars.
+
+## Validator coverage (state this plainly in the BEP text)
+
+Checked by bids-validator 3.1.0 with the draft schema: filenames and entities, sidecar fields
+(including `Demultiplexing` subfields), table columns, `SEQ_LANE_MIXED`, `SEQ_RUN_MIXED`,
+`SEQ_CELLS_LIBRARY_ID_MISSING`, the `cohort-` checks.
+
+Not enforced yet:
+
+- `SEQ_DEMULTIPLEXING_MISSING` and `SEQ_DEMULTIPLEXING_POOL_MISMATCH` need the
+  `subject.samples` context, which needs a validator patch
+  (`planning/omics/validator/subject-samples-context.patch`); without it they are skipped.
+- `SAMPLES_TSV_MISSING` never fires (3.1.0 does not fill `dataset.modalities`).
+- Entity values are checked against the label format only, so `read-` values outside the enum
+  are not rejected.
+- No check that an `sb` (or `scatac`) library has a matching `scrna` library of the same
+  reaction (C3): runs and lanes can differ between libraries, so the partner filename can't be
+  built.
+- `SEQ_RUN_MIXED` only looks for the exact run-less counterpart (same lane, same read).
 
 ## Process
 

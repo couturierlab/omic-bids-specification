@@ -80,11 +80,12 @@ sub-01/ses-01/seq/
 | Date | Decision |
 |------|----------|
 | 2026-12-10 | Suffix is the assay: `multiome` for both libraries of a multiome experiment (lib-gex, lib-atac). Superseded below. |
-| 2026-12-10 | Standalone single-cell ATAC is in scope, with suffix `scatac` and lib-atac. |
-| 2026-12-10 | `lib-` is OPTIONAL on `counts` (and `cells`, `qc`); without it the file combines all libraries of the sample, as Cell Ranger ARC's joint matrix does. |
-| 2026-12-10 | (During BEP C) `multiome` suffix dropped: the suffix names one library's assay, so a multiome experiment is `lib-gex_scrna` + `lib-atac_scatac` sharing `sample-`/`run-`. `lib-` kept, fixed per suffix. |
+| 2026-12-10 | Standalone single-cell ATAC is in scope, with suffix `scatac` and lib-atac. (`lib-atac` superseded below; `scatac` kept.) |
+| 2026-12-10 | `lib-` is OPTIONAL on `counts` (and `cells`, `qc`); without it the file combines all libraries of the sample, as Cell Ranger ARC's joint matrix does. Superseded below: `lib-` is now the reaction, so ARC's joint matrix is `*_lib-1_counts`; omitting `lib-` means several reactions. |
+| 2026-12-10 | (During BEP C) `multiome` suffix dropped: the suffix names one library's assay, so a multiome experiment is `lib-gex_scrna` + `lib-atac_scatac` sharing `sample-`/`run-`. `lib-` kept, fixed per suffix (that part superseded below). |
 | 2026-12-10 | (During BEP C) `lib-<index>` names the reaction, so both libraries of a multiome reaction share it; the `atac` value, `SEQ_LIBRARY_ASSAY_MISMATCH` and `SEQ_ATAC_DERIVATIVE_LIBRARY` are gone; ATAC alignments are `*_scatac.bam`. |
 | 2026-12-10 | Cell Ranger ARC outputs with BIDS names: joint counts, per-library BAMs, GEX molecule info, fragments + index, peaks, peak annotation, cut-site bigWig, per-barcode metrics (as cells.tsv), summary (as qc.tsv). |
+| 2026-12-10 | (Review of A–C) Joint, gene and peak matrices of one reaction are told apart by `FeatureTypes` in the sidecar; ATAC read labels are kept as written, with `ReadContents` giving each read's role. |
 
 ## 7. Draft status
 

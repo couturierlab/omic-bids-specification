@@ -1,5 +1,8 @@
 {
   "ReferenceGenome": "GRCh38",
   "GenomeAnnotation": "GENCODE v44",
+  "FeatureTypes": [
+    "Peaks"
+  ],
   "CellsFiltered": false
 }

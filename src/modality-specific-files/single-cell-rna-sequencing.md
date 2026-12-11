@@ -77,6 +77,8 @@ for example, one 10x Genomics channel (GEM well),
 or one probe barcode of a sample split across several probe barcodes in a
 10x Genomics Flex experiment.
 It MUST be used even when the sample has a single reaction (`lib-1`).
+Indices are numbered within a sample, so `lib-<index>` alone identifies a reaction of the
+sample.
 Each reaction has its own cell barcodes, so the reads of different reactions
 MUST NOT be combined.
 The type of library is given by the suffix (`scrna` for gene expression),
@@ -89,8 +91,12 @@ names the read stored in the file: `R1`, `R2` and `R3` for sequencing reads,
 `I1` and `I2` for index reads.
 All reads of one library MUST share every other entity.
 
-The [`acq-<label>`](../appendices/entities.md#acq) entity MAY be used to distinguish
-libraries from the same sample made with different chemistries or protocols.
+The [`acq-<label>`](../appendices/entities.md#acq) entity MAY be used to label
+reactions of the same sample made with different chemistries or protocols
+(for example, `acq-3p` and `acq-flex`).
+It is descriptive only: `lib-<index>` already tells reactions apart, and its indices do not
+restart for each `acq-<label>`.
+All libraries of one reaction share the same `acq-<label>`.
 
 The [`run-<index>`](../appendices/entities.md#run) entity is OPTIONAL and distinguishes
 sequencing runs of the same library:
@@ -171,8 +177,12 @@ In all these cases:
 
 -   Each sample's pool MUST be recorded in the `pool_id` column of `samples.tsv`,
     and the `Demultiplexing` object MUST be present in the sidecar of every library from a pool.
+    A sample belongs to at most one pool.
+    If aliquots of one suspension were loaded into different pools, or into a pool and on
+    their own, each aliquot is a sample of its own in `samples.tsv`,
+    with `derived_from` pointing at the suspension.
 
--   Cell barcodes are unique within a pool but not across pools.
+-   Cell barcodes are unique within one reaction of a pool, but not across reactions or pools.
 
 -   Hashing reads are used only for demultiplexing and stay in `sourcedata/`.
 
@@ -224,9 +234,13 @@ A guide for using macros can be found at
 
 For probe-barcode pools, the `ProbeBarcodes` field of `Demultiplexing` gives the probe
 barcodes assigned to each file.
-Cell Ranger (`cellranger multi`) does not write per-sample FASTQ files;
-they can be produced by splitting the pooled reads on the probe barcode,
-or from the per-sample alignments with 10x Genomics `bamtofastq`.
+Cell Ranger (`cellranger multi`) does not write per-sample FASTQ files.
+They SHOULD be produced by splitting the pooled reads on the probe barcode
+(for example, with Takara Bio's `trekkerFX_demux` script for Trekker FX),
+which keeps every read of the sample.
+Per-sample FASTQ files made from the per-sample alignments with 10x Genomics `bamtofastq`
+lack the reads that are not in the alignment file;
+if they are used, `Demultiplexing.Software` SHOULD name `bamtofastq`.
 
 Since `sourcedata/` is not validated, its layout is only RECOMMENDED.
 What is normative is that the raw files record which pool they came from (`pool_id`)
@@ -260,6 +274,16 @@ A guide for using macros can be found at
  https://github.com/bids-standard/bids-specification/blob/master/macros_doc.md
 -->
 {{ MACROS___make_sidecar_table("seq.ScrnaLibrary") }}
+
+`AssayType` describes this library only.
+Libraries of different types prepared from the same reaction (sharing `sample-<label>` and
+`lib-<index>`) form one experiment, and each sidecar gives the assay its library was
+prepared with.
+
+The label of a read depends on the software and settings that wrote the FASTQ files
+(the same barcode read can be written as `R2` or as `I2`).
+`ReadContents` records what each read holds, independently of its label,
+and `SoftwareVersions` the software that wrote the files.
 
 The date and time of sequencing are not recorded in the sidecar.
 As for other modalities, they MAY be given in the `acq_time` column of the
@@ -296,6 +320,12 @@ A library from a single subject (`sub-01_ses-01_sample-ctx01_lib-1_scrna.json`):
         "I1": 10,
         "I2": 10,
         "R2": 90
+    },
+    "ReadContents": {
+        "R1": ["cell barcode", "UMI"],
+        "I1": ["sample index"],
+        "I2": ["sample index"],
+        "R2": ["cDNA"]
     },
     "TargetCellCount": 10000
 }
@@ -378,6 +408,8 @@ Processing is done per subject, from the demultiplexed per-subject FASTQ files;
 there are no pool-level count matrices.
 Files made from one reaction carry its `lib-<index>`;
 files combining all reactions of a sample omit it.
+Files combining several samples, sessions or subjects go in a `cohort-<label>` directory
+(see [Merged multi-subject derivatives](#merged-multi-subject-derivatives)).
 Sequencing runs of a library are processed together, so derivatives usually omit
 `run-<index>`.
 
@@ -542,6 +574,8 @@ Labels for merged or batch-corrected matrices (for example, `desc-merged`, `desc
 are not prescribed.
 The sidecar fields below record what distinguishes the variants, so tools do not need to
 interpret `desc-<label>`.
+`FeatureTypes` gives the kinds of features in the matrix,
+so that, for example, a gene matrix and a peak matrix of the same reaction can be told apart.
 
 <!-- This block generates a metadata table.
 These tables are defined in
@@ -559,6 +593,7 @@ Example from Cell Ranger (`sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts
 {
     "ReferenceGenome": "GRCh38",
     "GenomeAnnotation": "GENCODE v44",
+    "FeatureTypes": ["Gene Expression"],
     "CellsFiltered": true,
     "IncludeIntrons": true,
     "AmbientRNARemoved": false
@@ -572,6 +607,7 @@ Example from CellBender, run on the Cell Ranger raw matrix
 {
     "ReferenceGenome": "GRCh38",
     "GenomeAnnotation": "GENCODE v44",
+    "FeatureTypes": ["Gene Expression"],
     "CellsFiltered": true,
     "IncludeIntrons": true,
     "AmbientRNARemoved": true,
@@ -640,6 +676,14 @@ or cell-type labels.
 Tools that call cells, such as CellBender, SHOULD report the probability that each barcode
 holds a cell in the `cell_probability` column.
 
+In a table made from one reaction, `cell_id` is the cell barcode.
+A table whose filename has no `lib-<index>` combines several reactions:
+it MUST have a `library_id` column giving each cell's reaction,
+and since barcodes repeat across reactions, `cell_id` SHOULD be the barcode prefixed with
+the identifiers that vary within the file, in the order
+`participant_id`, `session_id`, `sample_id`, `library_id`, separated by underscores
+(for example, `sample-nuc01_lib-2_AAACCCAAGCAAATGT-1`).
+
 <!-- This block generates a columns table.
 The definitions of these fields can be found in
   src/schema/rules/tabular_data
@@ -648,12 +692,12 @@ and a guide for using macros can be found at
 -->
 {{ MACROS___make_columns_table("derivatives.common_derivatives.SeqCells") }}
 
-Example:
+Example (`sub-01_ses-01_sample-ctx01_lib-1_cells.tsv`):
 
 ```tsv
 cell_id	participant_id	session_id	sample_id	pool_id	n_counts	n_genes
-ctx01_AAACCTGAGAAACCAT-1	sub-01	ses-01	sample-ctx01	n/a	5321	2210
-ctx01_AAACCTGAGAAACCGC-1	sub-01	ses-01	sample-ctx01	n/a	4107	1893
+AAACCTGAGAAACCAT-1	sub-01	ses-01	sample-ctx01	n/a	5321	2210
+AAACCTGAGAAACCGC-1	sub-01	ses-01	sample-ctx01	n/a	4107	1893
 ```
 
 ### Merged multi-subject derivatives
@@ -665,9 +709,9 @@ Their filenames start with `cohort-<label>` instead of `sub-<label>`.
 
 The members of each cohort MUST be listed in a `cohorts.tsv` file at the root of the derivative
 dataset.
-Each row names a whole subject (`session_id` and `sample_id` set to `n/a`),
-one session of a subject, or a single sample,
-so a cohort can include some samples of a subject and leave out others.
+Each row names a whole subject (`session_id`, `sample_id` and `library_id` set to `n/a`),
+one session of a subject, a single sample, or a single reaction of a sample,
+so a cohort can include some samples or reactions of a subject and leave out others.
 
 <!-- This block generates a columns table.
 The definitions of these fields can be found in
@@ -677,11 +721,11 @@ and a guide for using macros can be found at
 -->
 {{ MACROS___make_columns_table("derivatives.common_derivatives.Cohorts") }}
 
-Every row of a merged `cells.tsv` MUST give the `participant_id` and `sample_id`
-(and `session_id`, if sessions are used) of the cell, so each cell can be traced back to its
-raw files.
-Cell barcodes from different pools can collide, so `cell_id` MUST be made unique when
-merging, for example by prefixing the barcode with the sample label.
+Every row of a merged `cells.tsv` MUST give the `participant_id`, `sample_id` and
+`library_id` (and `session_id`, if sessions are used) of the cell, so each cell can be traced
+back to its raw files.
+Cell barcodes from different reactions and pools can collide, so `cell_id` MUST be unique
+within the file, built as described in [Cell tables](#cell-tables).
 The `Sources` field of the merged count matrix's sidecar SHOULD list the per-sample count
 matrices that were combined.
 
@@ -723,10 +767,10 @@ A guide for using macros can be found at
 `cohorts.tsv` example:
 
 ```tsv
-cohort_id	participant_id	session_id	sample_id
-cohort-all	sub-01	ses-01	sample-ctx01
-cohort-all	sub-02	n/a	n/a
-cohort-all	sub-03	n/a	n/a
+cohort_id	participant_id	session_id	sample_id	library_id
+cohort-all	sub-01	ses-01	sample-ctx01	n/a
+cohort-all	sub-02	n/a	n/a	n/a
+cohort-all	sub-03	n/a	n/a	n/a
 ```
 
 `cohort-all_desc-merged_counts.json` example:
@@ -734,6 +778,7 @@ cohort-all	sub-03	n/a	n/a
 ```JSON
 {
     "ReferenceGenome": "GRCh38",
+    "FeatureTypes": ["Gene Expression"],
     "Sources": [
         "bids::sub-01/ses-01/seq/sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.h5",
         "bids::sub-02/ses-01/seq/sub-02_ses-01_sample-blood01_lib-1_desc-filtered_counts.h5",

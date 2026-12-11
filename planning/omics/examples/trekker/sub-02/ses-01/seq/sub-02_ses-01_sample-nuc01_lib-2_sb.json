@@ -10,6 +10,21 @@
     "I2": 10,
     "R2": 50
   },
+  "ReadContents": {
+    "R1": [
+      "cell barcode",
+      "UMI"
+    ],
+    "I1": [
+      "sample index"
+    ],
+    "I2": [
+      "sample index"
+    ],
+    "R2": [
+      "spatial barcode"
+    ]
+  },
   "Demultiplexing": {
     "PoolID": "pool-flex01",
     "Software": "trekkerFX_demux",

@@ -130,6 +130,11 @@ A guide for using macros can be found at
 -->
 {{ MACROS___make_sidecar_table("seq.SbLibrary") }}
 
+As for every library, `AssayType` gives the assay this library was prepared with:
+the spatial barcoding kit here, while the gene-expression library of the same reaction gives
+the 10x Genomics assay.
+The libraries form one experiment because they share `sample-<label>` and `lib-<index>`.
+
 The sequencer fields (`Manufacturer`, `ManufacturersModelName`, `SoftwareVersions`)
 of the [Single-cell RNA Sequencing](single-cell-rna-sequencing.md#hardware-information)
 section also apply.
@@ -149,6 +154,12 @@ Example (`sub-01_ses-01_sample-nuc01_sb.json`, applying to both reactions):
         "I1": 10,
         "I2": 10,
         "R2": 50
+    },
+    "ReadContents": {
+        "R1": ["cell barcode", "UMI"],
+        "I1": ["sample index"],
+        "I2": ["sample index"],
+        "R2": ["spatial barcode"]
     }
 }
 ```
@@ -276,8 +287,15 @@ A guide for using macros can be found at
    }
 ) }}
 
-In a merged cell table, `cell_id` MUST be made unique across reactions
-(for example, by prefixing the barcode with `lib-<index>_`).
+A merged cell table (without `lib-<index>`) MUST have a `library_id` column, and its
+`cell_id` is the barcode prefixed with the reaction
+(see [Cell tables](single-cell-rna-sequencing.md#cell-tables)):
+
+```tsv
+cell_id	participant_id	session_id	sample_id	library_id	x	y	spatial_locations
+lib-1_AAACCCAAGCAAATGT-1	sub-01	ses-01	sample-nuc01	lib-1	1210.4	2198.7	1
+lib-2_AAACCCAAGCAAATGT-1	sub-01	ses-01	sample-nuc01	lib-2	845.0	1730.2	1
+```
 
 The count matrix sidecar lists the base assay's count matrix and the bead table in
 `Sources`:
@@ -286,6 +304,7 @@ The count matrix sidecar lists the base assay's count matrix and the bead table 
 {
     "ReferenceGenome": "GRCm39",
     "GenomeAnnotation": "GENCODE vM33",
+    "FeatureTypes": ["Gene Expression"],
     "CellsFiltered": true,
     "IncludeIntrons": true,
     "Sources": [

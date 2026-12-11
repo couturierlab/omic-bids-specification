@@ -29,8 +29,12 @@ cell_id:
   display_name: Cell ID
   description: |
     A cell identifier, unique within the file.
-    In merged files combining several samples or pools, the cell barcode MUST be made unique,
-    for example by prefixing it with the sample label.
+    In a file made from one reaction (`lib-<index>`), it is the cell barcode.
+    In a file combining several reactions, samples, sessions or subjects, cell barcodes can
+    collide, so the barcode SHOULD be prefixed with the values of the identifier columns
+    that vary within the file (`participant_id`, `session_id`, `sample_id`, `library_id`),
+    in that order and separated by underscores
+    (for example, `sample-nuc01_lib-2_AAACCCAAGCAAATGT-1`).
   type: string
 cell_probability:
   name: cell_probability
@@ -226,6 +230,14 @@ duration:
   type: number
   unit: s
   minimum: 0
+library_id:
+  name: library_id
+  display_name: Library ID
+  description: |
+    A library (reaction) identifier of the form `lib-<index>`,
+    matching the `lib-<index>` entity of the files the row comes from.
+  type: string
+  pattern: ^lib-[0-9]+$
 metric:
   name: metric
   display_name: Metric

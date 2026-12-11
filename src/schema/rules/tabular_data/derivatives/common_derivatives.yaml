@@ -37,7 +37,8 @@ Cohorts:
     participant_id: required
     session_id: optional
     sample_id: optional
-  index_columns: [cohort_id, participant_id, session_id, sample_id]
+    library_id: optional
+  index_columns: [cohort_id, participant_id, session_id, sample_id, library_id]
   additional_columns: allowed
 
 SeqCells:
@@ -51,6 +52,9 @@ SeqCells:
     participant_id: required
     session_id: optional
     sample_id: required
+    library_id:
+      level: optional
+      level_addendum: required if the filename has no `lib-<index>` entity
     pool_id: optional
     cell_probability: optional
     atac_barcode: optional

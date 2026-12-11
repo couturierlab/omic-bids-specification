@@ -61,16 +61,20 @@ Both libraries are prepared from the same reaction, so they MUST share the
 `sub-<label>`, `ses-<label>`, `sample-<label>`, `acq-<label>` and
 [`lib-<index>`](../appendices/entities.md#lib) entities;
 the suffix tells them apart.
-Both sidecars SHOULD give the multiome assay in `AssayType`.
+Each sidecar gives in `AssayType` the assay its library was prepared with,
+which for both libraries is the multiome assay.
 
 ### Reads
 
-ATAC libraries are usually sequenced as `R1` (genomic read 1), `R2` (cell barcode),
-`R3` (genomic read 2) and one or two index reads (`I1`, `I2`),
-as named by the sequencer's demultiplexing software.
+ATAC libraries have two genomic reads, a cell barcode read and one or two sample index
+reads.
+Their labels depend on the software and settings that wrote the FASTQ files:
+10x Genomics tools write them as `R1` (genomic), `R2` (cell barcode), `R3` (genomic) and `I1`,
+while other configurations can write the cell barcode as an index read (`I2`).
 Each read MUST be stored in its own file, with the
-[`read-<label>`](../appendices/entities.md#read) entity.
-The `ReadStructure` field of the sidecar gives the length of each read.
+[`read-<label>`](../appendices/entities.md#read) entity, labeled as the software wrote it.
+The `ReadStructure` field of the sidecar gives the length of each read,
+and `ReadContents` what each read holds.
 
 For example, one multiome experiment (`sub-01`) and one standalone scATAC experiment
 (`sub-02`):
@@ -147,6 +151,12 @@ Example (`sub-01_ses-01_sample-ctx01_lib-1_scatac.json`):
         "R2": 24,
         "R3": 49
     },
+    "ReadContents": {
+        "R1": ["genomic DNA"],
+        "I1": ["sample index"],
+        "R2": ["cell barcode"],
+        "R3": ["genomic DNA"]
+    },
     "TargetCellCount": 8000
 }
 ```
@@ -184,6 +194,9 @@ Count matrices (`counts`), cell tables (`cells`) and quality-control tables (`qc
 of a multiome reaction MAY cover both libraries:
 for example, a count matrix holding both gene and peak features,
 or a cell table with metrics from both libraries.
+The `FeatureTypes` field of a count matrix's sidecar says which features it holds
+(`["Gene Expression", "Peaks"]` for a joint matrix, `["Peaks"]` for a peak matrix).
+`IncludeIntrons` and `AmbientRNARemoved` apply to gene-expression features only.
 
 In multiome data, the gene-expression and ATAC libraries use different barcode sequences,
 paired by a fixed translation table.

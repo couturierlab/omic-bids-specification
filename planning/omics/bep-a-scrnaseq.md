@@ -12,20 +12,20 @@ In scope:
 - Raw data: FASTQ files, one set per subject, sample and library type.
 - Pooled libraries (cell hashing, genotype multiplexing): the pooled FASTQs go in `sourcedata/`,
   and per-subject demultiplexed FASTQs are the raw data.
-- Gene-expression libraries (suffix `scrna`), one per reaction (`lib-<index>`). The `lib-` entity is there so later BEPs
-  can add library types.
+- Gene-expression libraries (suffix `scrna`), one per reaction (`lib-<index>`). Later BEPs add
+  library types as new suffixes (`scatac`, `sb`) that share the reaction's `lib-<index>`.
 - Derivatives: alignment (BAM/CRAM), per-donor count matrices, multi-donor merged count
   matrices (in `cohort-<label>/`), per-cell metadata, QC reports.
 
 Out of scope (later BEPs or future work):
 
-- ATAC and multiome (BEP B), spatial barcodes (BEP C; it adds `lib-sb`), spatial
+- ATAC and multiome (BEP B), spatial barcodes (BEP C; it adds the `sb` suffix), spatial
   transcriptomics (BEP D).
 - Bulk RNA-seq (it could follow the same layout cheaply; consider adding it at the end).
 - Sequencer run folders / BCL files.
 - Plate-based / full-length protocols (e.g. Smart-seq), which produce one FASTQ pair per cell.
 - Feature-barcode libraries as raw data: hashing (`hto`), antibody capture (`adt`), CRISPR
-  guides (`crispr`). They can be added later as new `lib-` values. Hashing reads used for
+  guides (`crispr`). They can be added later as new suffixes. Hashing reads used for
   demultiplexing still live in `sourcedata/` (see 3.2).
 
 ## 2. Use cases to validate the design
@@ -90,8 +90,8 @@ Consequences to state in the spec:
   only reads whose cell barcode was assigned to that subject.
 - Demultiplexed FASTQs from the same pool share one cell-barcode space. Barcodes are unique
   within a pool but not across pools.
-- Hashing (HTO) reads are only used for demultiplexing and stay in `sourcedata/`; `hto` is not
-  a `lib-` value in this BEP.
+- Hashing (HTO) reads are only used for demultiplexing and stay in `sourcedata/`; there is no
+  `hto` suffix in this BEP.
 - Genotype-based demultiplexing (e.g. souporcell, vireo, demuxlet) needs genotype data.
   Reference it via the Genetic Descriptor and note that it is controlled-access.
 
@@ -130,7 +130,7 @@ Notes:
 | Kind | Name | Purpose |
 |------|------|---------|
 | datatype | `seq` | sequencing-based data (shared with BEPs B and C) |
-| entity | `lib` | library type, fixed list: `gex` (later BEPs extend it) |
+| entity | `lib` | reaction (GEM well, Flex probe-barcode partition), index, REQUIRED on raw files |
 | entity | `read` | FASTQ read type: `R1`, `R2`, `R3`, `I1`, `I2` |
 | entity | `lane` | sequencer lane, index, OPTIONAL on FASTQs |
 | suffix | `scrna` | single-cell / single-nucleus RNA-seq |
@@ -234,7 +234,7 @@ derivatives/cellranger/
 - MINSEQE and GEO / ArrayExpress (MAGE-TAB / SDRF) submission requirements
 - Human Cell Atlas metadata schema
 - CZ CELLxGENE dataset schema (`.h5ad` obs/var conventions)
-- 10x Genomics feature types and feature reference CSV (source of the `lib-` values)
+- 10x Genomics feature types and feature reference CSV (source of the `FeatureTypes` values)
 - AnnData / `.h5ad`, 10x HDF5 and Matrix Market formats
 - BIDS microscopy (`sample-`, `samples.tsv`), Genetic Descriptor, and `sourcedata/` conventions
 - No existing BEP for single-cell or transcriptomic data found so far; confirm on the BEP list
@@ -252,13 +252,13 @@ derivatives/cellranger/
 | 2026-12-10 | Pooled libraries are stored in `sourcedata/` (as with DICOM); demultiplexed per-subject FASTQs are the raw data; the source pool is tracked per sample. |
 | 2026-12-10 | Use a shared `seq/` datatype; assay given by suffix. |
 | 2026-12-10 | `read-` entity is REQUIRED on FASTQ files; `lane-` is an open question. |
-| 2026-12-10 | Library types (`gex`, `hto`, `adt`, ... and later `sb`) are values of a `lib-` entity rather than separate suffixes. |
-| 2026-12-10 | Q7: entity is named `lib-` (not `feature-`); its values are a fixed, schema-validated list. |
-| 2026-12-10 | Q8: `lib-gex` is always included, even when GEX is the only library. |
+| 2026-12-10 | Library types (`gex`, `hto`, `adt`, ... and later `sb`) are values of a `lib-` entity rather than separate suffixes. Superseded below. |
+| 2026-12-10 | Q7: entity is named `lib-` (not `feature-`); its values are a fixed, schema-validated list. Superseded below. |
+| 2026-12-10 | Q8: `lib-gex` is always included, even when GEX is the only library. Superseded below. |
 | 2026-12-10 | Q9: the `sourcedata/seq/pool-<label>/` layout is RECOMMENDED, not normative. |
 | 2026-12-10 | Q10: no pool-level count matrices; matrices are made per donor, and merged multi-donor matrices are a normal derivative (Q11). |
 | 2026-12-10 | No new `sample_type` values (e.g. cell/nucleus suspension) for now. |
-| 2026-12-10 | `lib-` values in this BEP: `gex` only. `hto`, `adt` and `crispr` are out of scope for now. |
+| 2026-12-10 | `lib-` values in this BEP: `gex` only. `hto`, `adt` and `crispr` are out of scope for now. Superseded below. |
 | 2026-12-10 | Q5: plate-based protocols (Smart-seq) are out of scope for now. |
 | 2026-12-10 | Q6: controlled-access minimum stays open. |
 | 2026-12-10 | Q11: merged multi-donor derivatives go in `cohort-<label>/` folders at the derivative root, reusing the `cohort` entity. |
@@ -278,6 +278,14 @@ derivatives/cellranger/
 | 2026-12-10 | (During BEP C) The `alignment` suffix is dropped: aligned reads keep the raw suffix (`*_lib-1_scrna.bam`), as processed imaging data keep theirs. |
 | 2026-12-10 | (During BEP C) 10x Flex in scope: `Demultiplexing.Method` `"probe barcode"`, `Demultiplexing.ProbeBarcodes`, `ProbeSet` sidecar field, `cellranger multi` `per_sample_outs/` mapping. |
 | 2026-12-10 | One sidecar per library (`..._lib-1_scrna.json`), with no `read-`; a sample-level and a library-level sidecar can't both exist in one directory (required by the inheritance principle, found during validation). |
+| 2026-12-10 | (Review of A–C) Cell tables get a `library_id` column (`lib-<index>`), REQUIRED when the filename has no `lib-` (`SEQ_CELLS_LIBRARY_ID_MISSING`); `cohorts.tsv` gets an optional `library_id` so a cohort can include single reactions. |
+| 2026-12-10 | (Review of A–C) `cell_id`: the barcode in single-reaction files; otherwise prefixed with the identifiers that vary in the file, in the order `participant_id`, `session_id`, `sample_id`, `library_id`, joined with `_` (SHOULD). |
+| 2026-12-10 | (Review of A–C) A sample belongs to at most one pool. Aliquots of one suspension loaded into different pools (or a pool and alone) are separate samples with `derived_from`. |
+| 2026-12-10 | (Review of A–C) `lib-<index>` is numbered within a sample, whatever `acq-`; `acq-` is a descriptive label only, shared by all libraries of a reaction. |
+| 2026-12-10 | (Review of A–C) `AssayType` describes one library (the assay it was prepared with); libraries of one experiment are linked by shared `sample-` and `lib-`. |
+| 2026-12-10 | (Review of A–C) New RECOMMENDED `ReadContents` (role of each read: cell barcode, UMI, cDNA, ...), because read labels depend on the FASTQ-writing software. New RECOMMENDED `FeatureTypes` on count matrices (10x `feature_type` values). |
+| 2026-12-10 | (Review of A–C) Per-subject `counts`/`cells` require `sample-`; cohort-level `counts`/`cells` have their own rule (`cohort` required; `acq-`, `desc-` optional). Run all-or-none is checked (`SEQ_RUN_MIXED`). |
+| 2026-12-10 | (Review of A–C, C4) Flex: per-sample FASTQs stay the raw data (pooled raw data would need a pool-level raw directory, a core change). Splitting the pooled reads by probe barcode is RECOMMENDED; `bamtofastq` output lacks reads not in the BAM and SHOULD be named in `Demultiplexing.Software`. |
 
 ## 9. Schema draft status
 
@@ -306,8 +314,8 @@ sidecar field, and a `cohort_id` that doesn't match `cohort-<label>`.
 
 Validator 3.1.0 limitations found (not schema problems):
 
-- It checks entity labels against the label format only, not against entity enums, so
-  `lib-adt` is not rejected (the `bidsschematools` regexes do reject it).
+- It checks entity labels against the label format only, not against entity enums, so a bad
+  `read-` value (for example, `read-R4`) is not rejected (the `bidsschematools` regexes do reject it).
 - `dataset.modalities` is never populated from the files, so `SAMPLES_TSV_MISSING`
   (already defined for microscopy, now also for `seq`) never fires.
 

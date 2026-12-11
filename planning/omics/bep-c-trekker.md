@@ -80,14 +80,16 @@ sub-01/ses-01/seq/
 - **C1: Bead file format.** The manual does not document the columns of
   `${Tile_ID}_BeadBarcodes.txt` or of the location CSVs. The conversion (and the claim that
   coordinates are in µm; the manual's figures use µm) must be checked against a real file.
+  Also check the SB read layout: the examples give `R2` as `["spatial barcode"]` in
+  `ReadContents`; if R2 also carries a UMI, add `"UMI"`.
 - **C2: Ambiguous positions.** For `spatial_locations >= 2`, `x`/`y` hold the first (Cluster
   ID 1) location. Should the other locations be recorded (e.g. a separate table)?
 - **C3: Pairing check.** No validator check that every `sb` library has a base-assay library
   with the same `sample-`/`lib-`: building the partner filename needs conditional string
   handling the expression language lacks.
-- **C4 (affects A): Flex per-sample FASTQs.** Cell Ranger doesn't write them; they come from
-  splitting the pool by probe barcode or from `bamtofastq`. Is requiring them as raw data
-  realistic for Flex users, or should pooled Flex FASTQs be allowed as raw data?
+- **C4 (affects A): Flex per-sample FASTQs.** Decided (see decision log): per-sample FASTQs stay
+  the raw data; splitting the pool by probe barcode is RECOMMENDED. Still worth asking Flex
+  users whether this is a burden in practice.
 
 ## 6. Effects on A and B
 
@@ -117,6 +119,10 @@ sub-01/ses-01/seq/
 | 2026-12-10 | `lib-<index>` = the reaction (GEM well, Flex probe-barcode partition), REQUIRED (`lib-1` for one reaction), for all seq assays. |
 | 2026-12-10 | `run-<index>` = sequencing run of a library (re-sequencing for depth). |
 | 2026-12-10 | Aligned reads keep the raw suffix (`_scrna.bam`, `_scatac.bam`); the `alignment` suffix is dropped. |
+| 2026-12-10 | (Review of A–C) `sb` libraries have no alignment files (`sb` removed from `seq_aligned_reads` and `SeqAlignment`): SB reads are not aligned to a genome. |
+| 2026-12-10 | (Review of A–C) A merged Trekker cell table carries `library_id`; `cell_id` follows A's rule (`lib-1_<barcode>` when only the reaction varies). |
+| 2026-12-10 | (Review of A–C) `AssayType` is per library: the `sb` sidecar gives the Trekker kit, the `scrna` sidecar the 10x assay. |
+| 2026-12-10 | (Review of A–C, C4) Flex per-sample FASTQs stay the raw data (allowing pooled raw data would need a core change); split the pool by probe barcode (`trekkerFX_demux`). |
 
 ## 8. Draft status
 

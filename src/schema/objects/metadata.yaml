@@ -15,6 +15,7 @@ AmbientRNARemoved:
   description: |
     Whether the counts were corrected for ambient (cell-free) RNA
     (for example, with CellBender `remove-background`).
+    It applies to gene-expression features only.
   type: boolean
 AnchorCoordinates:
   name: AnchorCoordinates
@@ -209,8 +210,14 @@ AssayType:
   name: AssayType
   display_name: Assay Type
   description: |
-    Name and version of the assay or chemistry used to prepare the library
+    Name and version of the assay or chemistry used to prepare this library
     (for example, `"10x Genomics Chromium Single Cell 3' v3.1"`).
+    It describes this library only.
+    Libraries prepared from the same reaction (sharing `sample-<label>` and `lib-<index>`)
+    belong to one experiment, and each gives the assay it was prepared with:
+    both libraries of a multiome experiment were prepared with the multiome assay,
+    while the spatial barcode library of a Trekker experiment gives the Trekker kit and its
+    gene-expression library gives the 10x Genomics assay.
   type: string
 AssociatedEmptyRoom:
   name: AssociatedEmptyRoom
@@ -1680,6 +1687,25 @@ FiducialsDescription:
     and how the position of the fiducials were measured
     (for example, `"both with Polhemus and with T1w MRI"`).
   type: string
+FeatureTypes:
+  name: FeatureTypes
+  display_name: Feature Types
+  description: |
+    The types of features (rows or columns other than cells) held in a count matrix,
+    named as in the `feature_type` field of the 10x Genomics feature-barcode matrix:
+    `"Gene Expression"` for genes, `"Peaks"` for chromatin accessibility peaks,
+    and so on.
+    A joint matrix from a multiome experiment lists both (`["Gene Expression", "Peaks"]`).
+  type: array
+  items:
+    type: string
+    enum:
+      - Gene Expression
+      - Peaks
+      - Antibody Capture
+      - CRISPR Guide Capture
+      - Multiplexing Capture
+      - Custom
 FlipAngle:
   name: FlipAngle
   display_name: Flip Angle
@@ -2211,6 +2237,7 @@ IncludeIntrons:
   description: |
     Whether reads mapping to introns were counted.
     This is usually `true` for single-nucleus data.
+    It applies to gene-expression features only.
   type: boolean
 Instructions:
   name: Instructions
@@ -3415,6 +3442,31 @@ ProbeSet:
     For probe-based assays, the name and version of the probe set used to capture transcripts
     (for example, `"Chromium Human Transcriptome Probe Set v1.0.1"`).
   type: string
+ReadContents:
+  name: ReadContents
+  display_name: Read Contents
+  description: |
+    [Object](https://www.json.org/json-en.html) giving what each read of the library holds,
+    keyed by the `read-<label>` value
+    (for example, `{"R1": ["cell barcode", "UMI"], "R2": ["cDNA"], "I1": ["sample index"]}`).
+    The label a read gets depends on the software and settings that wrote the FASTQ files,
+    so the same read can be `R2` in one dataset and `I2` in another;
+    this field records its role independently of its label.
+  type: object
+  additionalProperties:
+    type: array
+    items:
+      type: string
+      enum:
+        - cell barcode
+        - UMI
+        - cDNA
+        - genomic DNA
+        - probe
+        - probe barcode
+        - spatial barcode
+        - sample index
+        - other
 ReadStructure:
   name: ReadStructure
   display_name: Read Structure

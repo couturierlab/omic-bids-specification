@@ -21,6 +21,7 @@ ScrnaLibrary:
     LibraryKitName: recommended
     LibraryKitVersion: recommended
     ReadStructure: recommended
+    ReadContents: recommended
     TargetCellCount: recommended
     ProbeSet:
       level: optional
@@ -44,6 +45,7 @@ ScatacLibrary:
     LibraryKitName: recommended
     LibraryKitVersion: recommended
     ReadStructure: recommended
+    ReadContents: recommended
     TargetCellCount: recommended
     Demultiplexing:
       level: optional
@@ -62,6 +64,7 @@ SbLibrary:
     LibraryKitName: recommended
     LibraryKitVersion: recommended
     ReadStructure: recommended
+    ReadContents: recommended
     Demultiplexing:
       level: optional
       level_addendum: |

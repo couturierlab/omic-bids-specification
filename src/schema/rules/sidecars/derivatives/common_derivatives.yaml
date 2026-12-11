@@ -87,6 +87,7 @@ SeqCounts:
   fields:
     ReferenceGenome: required
     GenomeAnnotation: recommended
+    FeatureTypes: recommended
     CellsFiltered: recommended
     IncludeIntrons: recommended
     AmbientRNARemoved: recommended
@@ -100,7 +101,7 @@ SeqAlignment:
   selectors:
     - dataset.dataset_description.DatasetType == "derivative"
     - datatype == "seq"
-    - intersects([suffix], ["scrna", "scatac", "sb"])
+    - intersects([suffix], ["scrna", "scatac"])
   fields:
     ReferenceGenome: required
     GenomeAnnotation: recommended

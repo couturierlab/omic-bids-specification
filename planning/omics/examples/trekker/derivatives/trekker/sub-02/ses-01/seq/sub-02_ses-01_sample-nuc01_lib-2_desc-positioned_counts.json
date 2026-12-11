@@ -1,6 +1,9 @@
 {
   "ReferenceGenome": "GRCm39",
   "GenomeAnnotation": "GENCODE vM33",
+  "FeatureTypes": [
+    "Gene Expression"
+  ],
   "CellsFiltered": true,
   "IncludeIntrons": true,
   "AmbientRNARemoved": false,

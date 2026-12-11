@@ -1,6 +1,7 @@
 ---
 # Sequencing derivatives (draft BEP, see planning/omics/)
-# Files combining several subjects use `cohort-<label>` in place of `sub-<label>`.
+# Per-subject files carry `sample-<label>`; files combining several subjects, sessions or
+# samples go in `cohort-<label>/` and carry `cohort-<label>` instead of `sub-<label>`.
 seq_counts:
   selectors:
     - dataset.dataset_description.DatasetType == 'derivative'
@@ -13,10 +14,9 @@ seq_counts:
   datatypes:
     - seq
   entities:
-    subject: optional
+    subject: required
     session: optional
-    cohort: optional
-    sample: optional
+    sample: required
     acquisition: optional
     library: optional
     run: optional
@@ -33,25 +33,42 @@ seq_cells:
   datatypes:
     - seq
   entities:
-    subject: optional
+    subject: required
     session: optional
-    cohort: optional
-    sample: optional
+    sample: required
     acquisition: optional
     library: optional
     run: optional
     description: optional
 
+seq_cohort_counts_cells:
+  selectors:
+    - dataset.dataset_description.DatasetType == 'derivative'
+  suffixes:
+    - counts
+    - cells
+  extensions:
+    - .h5
+    - .h5ad
+    - .tsv
+    - .json
+  datatypes:
+    - seq
+  entities:
+    cohort: required
+    acquisition: optional
+    description: optional
+
 # Per-sample files only: these are never merged across samples, so no cohort-.
-# Aligned reads keep the suffix of the raw library they come from (scrna, scatac, sb),
-# as processed imaging data keep their raw suffix.
+# Aligned reads keep the suffix of the raw library they come from (scrna, scatac),
+# as processed imaging data keep their raw suffix. Spatial barcode reads (sb) are not
+# aligned to a genome, so they have no alignment files.
 seq_aligned_reads:
   selectors:
     - dataset.dataset_description.DatasetType == 'derivative'
   suffixes:
     - scrna
     - scatac
-    - sb
   extensions:
     - .bam
     - .bam.bai

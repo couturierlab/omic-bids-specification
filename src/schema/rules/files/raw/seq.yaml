@@ -31,7 +31,7 @@ scrna_sidecar:
     library: optional
 
 # Single-cell ATAC (draft BEP B, builds on A). A multiome experiment is a `scrna`
-# library (lib-gex) and a `scatac` library (lib-atac) from the same sample (see checks/seq.yaml).
+# library and a `scatac` library of the same reaction (same `sample-` and `lib-<index>`).
 scatac:
   suffixes:
     - scatac
@@ -59,7 +59,8 @@ scatac_sidecar:
     library: optional
 
 # Single-cell spatial barcoding (draft BEP C, builds on A and B). The spatial barcode
-# library (lib-sb) sits beside the gene-expression library of the same sample and run.
+# library (`sb`) sits beside the base-assay libraries of the same reaction
+# (same `sample-` and `lib-<index>`).
 sb:
   suffixes:
     - sb

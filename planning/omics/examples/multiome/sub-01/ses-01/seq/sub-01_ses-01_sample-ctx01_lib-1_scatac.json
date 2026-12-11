@@ -12,5 +12,19 @@
     "I1": 8,
     "R2": 24,
     "R3": 49
+  },
+  "ReadContents": {
+    "R1": [
+      "genomic DNA"
+    ],
+    "I1": [
+      "sample index"
+    ],
+    "R2": [
+      "cell barcode"
+    ],
+    "R3": [
+      "genomic DNA"
+    ]
   }
 }
