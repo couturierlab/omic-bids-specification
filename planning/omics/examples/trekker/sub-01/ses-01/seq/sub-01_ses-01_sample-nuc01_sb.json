@@ -1,0 +1,15 @@
+{
+  "AssayType": "Takara Bio Trekker Single-Cell Spatial Mapping Kit (TrekkerU_C)",
+  "TileID": "U0028_003",
+  "Manufacturer": "Illumina",
+  "ManufacturersModelName": "NovaSeq X",
+  "SoftwareVersions": "BCL Convert 4.2",
+  "LibraryKitName": "Trekker Single-Cell Spatial Mapping Kit",
+  "LibraryKitVersion": "v1",
+  "ReadStructure": {
+    "R1": 28,
+    "I1": 10,
+    "I2": 10,
+    "R2": 50
+  }
+}

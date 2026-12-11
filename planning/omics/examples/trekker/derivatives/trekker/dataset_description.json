@@ -1,0 +1,23 @@
+{
+  "Name": "Trekker Primary Analysis Pipeline outputs",
+  "BIDSVersion": "1.11.3-dev",
+  "DatasetType": "derivative",
+  "GeneratedBy": [
+    {
+      "Name": "Trekker Primary Analysis Pipeline",
+      "Version": "1.4.11"
+    },
+    {
+      "Name": "Trekker Output Merger",
+      "Version": "1.4.11"
+    }
+  ],
+  "SourceDatasets": [
+    {
+      "URL": "bids:cellranger:"
+    }
+  ],
+  "DatasetLinks": {
+    "cellranger": "../cellranger"
+  }
+}

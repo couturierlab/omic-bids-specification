@@ -1,0 +1,25 @@
+{
+  "AssayType": "Takara Bio Trekker FX Single-Cell Spatial Mapping Kit (TrekkerFX_FLEX)",
+  "TileID": "U0031_007",
+  "Manufacturer": "Illumina",
+  "ManufacturersModelName": "NovaSeq X",
+  "SoftwareVersions": "BCL Convert 4.2",
+  "ReadStructure": {
+    "R1": 28,
+    "I1": 10,
+    "I2": 10,
+    "R2": 50
+  },
+  "Demultiplexing": {
+    "PoolID": "pool-flex01",
+    "Software": "trekkerFX_demux",
+    "SoftwareVersion": "1.3",
+    "SourceFiles": [
+      "sourcedata/seq/pool-flex01/"
+    ],
+    "Method": "probe barcode",
+    "ProbeBarcodes": [
+      "AB002"
+    ]
+  }
+}

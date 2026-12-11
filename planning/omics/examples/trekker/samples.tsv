@@ -1,0 +1,7 @@
+sample_id	participant_id	sample_type	derived_from	pool_id
+sample-hip	sub-01	tissue	n/a	n/a
+sample-sec01	sub-01	tissue	sample-hip	n/a
+sample-nuc01	sub-01	primary cell	sample-sec01	n/a
+sample-hip	sub-02	tissue	n/a	n/a
+sample-sec01	sub-02	tissue	sample-hip	n/a
+sample-nuc01	sub-02	primary cell	sample-sec01	pool-flex01

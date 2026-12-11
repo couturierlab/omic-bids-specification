@@ -58,9 +58,14 @@ parallel by anyone who wants to.
 
 1. **Datatype granularity.** *Decided:* one shared sequencing datatype `seq/`, with the assay
    given by the suffix (`_scrna`, ...). B and C extend it rather than adding folders.
-2. **Library identity.** *Decided:* a `lib-` entity with a fixed value list. A defines only
-   `gex`; BEP C adds `sb`, BEP B may add `atac`.
-3. **Reads and lanes.** *Decided:* `read-` entity, required on FASTQs. `lane-<index>` OPTIONAL, for reads kept split by lane.
+2. **Library identity.** *Decided:* the suffix names the library type (`scrna`, `scatac`,
+   `sb`); `lib-<index>` (REQUIRED) names the reaction (GEM well, Flex probe-barcode
+   partition), shared by all libraries of that reaction. A multiome or Trekker reaction is
+   several libraries with the same `sample-` and `lib-`. Aligned reads keep the raw suffix
+   (`_scrna.bam`).
+3. **Reads, lanes and runs.** *Decided:* `read-` entity, required on FASTQs. `run-<index>`
+   OPTIONAL, for sequencing runs of one library (re-sequencing). `lane-<index>` OPTIONAL, for
+   reads of a run kept split by lane.
 4. **Pooled libraries.** *Decided:* pooled FASTQs live in `sourcedata/` (like DICOM); raw data
    are per-subject demultiplexed FASTQs; `pool_id` in `samples.tsv` plus a sidecar
    `Demultiplexing` object record where they came from.
@@ -90,5 +95,9 @@ parallel by anyone who wants to.
   validator checks, derivatives). Remaining: Q6 (controlled access, left to maintainers) and
   `bids-examples` datasets from a real dataset.
   - Schema draft in `src/schema/`; example dataset in [`examples/scrna/`](examples/scrna/)
-- [B: Single-cell multiome](bep-b-multiome.md): in progress
-- C to F: stubs to be written one at a time
+- [B: Single-cell multiome](bep-b-multiome.md): drafted (schema, spec page, checks,
+  example in [`examples/multiome/`](examples/multiome/)).
+- [C: Trekker spatial barcoding](bep-c-trekker.md): drafted (schema, spec page, checks,
+  example in [`examples/trekker/`](examples/trekker/)). Open: bead-file format (C1),
+  ambiguous positions (C2), Flex per-sample FASTQs (C4).
+- D to F: stubs to be written one at a time

@@ -1,0 +1,26 @@
+{
+  "AssayType": "10x Genomics Chromium GEM-X Flex Gene Expression",
+  "CellOrNucleus": "nucleus",
+  "Manufacturer": "Illumina",
+  "ManufacturersModelName": "NovaSeq X",
+  "SoftwareVersions": "BCL Convert 4.2",
+  "ProbeSet": "Chromium Mouse Transcriptome Probe Set v1.1.0",
+  "ReadStructure": {
+    "R1": 28,
+    "I1": 10,
+    "I2": 10,
+    "R2": 90
+  },
+  "Demultiplexing": {
+    "PoolID": "pool-flex01",
+    "Software": "cellranger multi",
+    "SoftwareVersion": "9.0.0",
+    "SourceFiles": [
+      "sourcedata/seq/pool-flex01/"
+    ],
+    "Method": "probe barcode",
+    "ProbeBarcodes": [
+      "BC001"
+    ]
+  }
+}

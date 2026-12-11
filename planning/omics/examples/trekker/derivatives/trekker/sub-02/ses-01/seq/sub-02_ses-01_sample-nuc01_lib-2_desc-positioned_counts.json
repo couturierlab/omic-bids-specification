@@ -1,0 +1,11 @@
+{
+  "ReferenceGenome": "GRCm39",
+  "GenomeAnnotation": "GENCODE vM33",
+  "CellsFiltered": true,
+  "IncludeIntrons": true,
+  "AmbientRNARemoved": false,
+  "Sources": [
+    "bids:cellranger:sub-02/ses-01/seq/sub-02_ses-01_sample-nuc01_lib-2_desc-filtered_counts.h5",
+    "bids::sub-02/ses-01/seq/sub-02_ses-01_sample-nuc01_beads.tsv"
+  ]
+}

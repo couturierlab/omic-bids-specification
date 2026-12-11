@@ -1,0 +1,8 @@
+{
+  "Name": "Example single-cell spatial barcoding (Trekker) dataset (draft BEP C)",
+  "BIDSVersion": "1.11.3-dev",
+  "DatasetType": "raw",
+  "Authors": [
+    "BIDS omics draft"
+  ]
+}

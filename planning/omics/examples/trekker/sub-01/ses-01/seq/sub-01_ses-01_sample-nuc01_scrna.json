@@ -1,0 +1,14 @@
+{
+  "AssayType": "10x Genomics Chromium Single Cell 3' v3.1",
+  "CellOrNucleus": "nucleus",
+  "Manufacturer": "Illumina",
+  "ManufacturersModelName": "NovaSeq X",
+  "SoftwareVersions": "BCL Convert 4.2",
+  "ReadStructure": {
+    "R1": 28,
+    "I1": 10,
+    "I2": 10,
+    "R2": 90
+  },
+  "TargetCellCount": 10000
+}

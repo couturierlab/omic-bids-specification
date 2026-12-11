@@ -1,0 +1,7 @@
+{
+  "ReferenceGenome": "GRCm39",
+  "GenomeAnnotation": "GENCODE vM33",
+  "CellsFiltered": true,
+  "IncludeIntrons": true,
+  "AmbientRNARemoved": false
+}

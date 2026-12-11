@@ -1,0 +1,11 @@
+{
+  "ReferenceGenome": "GRCm39",
+  "GenomeAnnotation": "GENCODE vM33",
+  "CellsFiltered": true,
+  "IncludeIntrons": true,
+  "AmbientRNARemoved": false,
+  "Sources": [
+    "bids::sub-01/ses-01/seq/sub-01_ses-01_sample-nuc01_lib-1_desc-positioned_counts.h5ad",
+    "bids::sub-01/ses-01/seq/sub-01_ses-01_sample-nuc01_lib-2_desc-positioned_counts.h5ad"
+  ]
+}
