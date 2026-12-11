@@ -5,6 +5,6 @@
   "IncludeIntrons": false,
   "AmbientRNARemoved": true,
   "Sources": [
-    "bids:cellranger:sub-02/ses-01/seq/sub-02_ses-01_sample-blood01_lib-gex_desc-raw_counts.h5"
+    "bids:cellranger:sub-03/ses-01/seq/sub-03_ses-01_sample-blood01_lib-1_desc-raw_counts.h5"
   ]
 }

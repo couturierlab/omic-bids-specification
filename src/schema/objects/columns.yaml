@@ -6,6 +6,24 @@ atac_barcode:
     In single-cell multiome data, the ATAC-library barcode paired with the cell's
     gene-expression barcode.
   type: string
+spatial_barcode:
+  name: spatial_barcode
+  display_name: Spatial barcode
+  description: |
+    The sequence of a spatial barcode (one bead of a spatially barcoded tile).
+  type: string
+spatial_locations:
+  name: spatial_locations
+  display_name: Spatial locations
+  description: |
+    The number of distinct spatial locations the cell's spatial barcodes point to
+    (for example, the number of non-noise DBSCAN clusters found by the Trekker pipeline).
+    `0`: the cell could not be positioned; `1`: the cell was positioned with confidence;
+    `2` or more: the position is ambiguous (for example, a doublet).
+    The `x` and `y` columns give the position of the first location,
+    or `n/a` if the cell was not positioned.
+  type: integer
+  minimum: 0
 cell_id:
   name: cell_id
   display_name: Cell ID
@@ -990,6 +1008,24 @@ z:
   description: |
     Recorded position along the z-axis.
   type: number
+x__spatial:
+  name: x
+  display_name: X position
+  description: |
+    Position along the x-axis of the spatially barcoded tile, in micrometers,
+    in the coordinate system of the tile's bead barcode file.
+    `n/a` if not available.
+  type: number
+  unit: um
+y__spatial:
+  name: y
+  display_name: Y position
+  description: |
+    Position along the y-axis of the spatially barcoded tile, in micrometers,
+    in the coordinate system of the tile's bead barcode file.
+    `n/a` if not available.
+  type: number
+  unit: um
 x__optodes:
   name: x
   display_name: X position

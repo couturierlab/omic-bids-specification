@@ -12,7 +12,7 @@ accessibility (ATAC) library are prepared from the same nuclei
 
 It builds on [Single-cell RNA Sequencing](single-cell-rna-sequencing.md).
 Everything defined there applies here unless stated otherwise:
-the `seq/` data type, the `sample-<label>`, `lib-<label>`, `read-<label>` and
+the `seq/` data type, the `sample-<label>`, `lib-<index>`, `run-<index>`, `read-<label>` and
 `lane-<index>` entities, pooled libraries and the `Demultiplexing` object,
 the required Samples file, and the layout of derivatives
 (native outputs in `.source/`, merged data in `cohort-<label>/`).
@@ -25,7 +25,7 @@ The following are out of scope:
 -   Downstream analysis objects, such as Signac or ArchR projects, motif matrices or
     gene-activity matrices.
 
-## Single-cell multiome and ATAC data
+## Single-cell ATAC data
 
 <!--
 This block generates a filename templates.
@@ -34,14 +34,13 @@ The inputs for this macro can be found in the directory
 and a guide for using macros can be found at
  https://github.com/bids-standard/bids-specification/blob/master/macros_doc.md
 -->
-{{ MACROS___make_filename_template("raw", datatypes=["seq"], suffixes=["multiome", "scatac"]) }}
+{{ MACROS___make_filename_template("raw", datatypes=["seq"], suffixes=["scatac"]) }}
 
 ### Modality suffixes
 
-The suffix identifies the assay, and the [`lib-<label>`](../appendices/entities.md#lib)
-entity the library within it.
-Both libraries of a multiome experiment use the `multiome` suffix,
-so that they are recognized as one experiment.
+Each raw suffix names the assay of one library.
+ATAC libraries use the `scatac` suffix, whether they come from a standalone single-cell ATAC
+experiment or from a multiome experiment.
 
 <!--
 This block generates a suffix table.
@@ -50,19 +49,19 @@ The definitions of these fields can be found in
 and a guide for using macros can be found at
  https://github.com/bids-standard/bids-specification/blob/master/macros_doc.md
 -->
-{{ MACROS___make_suffix_table(["multiome", "scatac"]) }}
+{{ MACROS___make_suffix_table(["scatac"]) }}
 
-### Library types
+### Multiome experiments
 
-This section adds the `atac` value (chromatin accessibility library) to the
-[`lib-<label>`](../appendices/entities.md#lib) entity.
-Each assay allows the following library types:
-
-| Suffix     | Allowed `lib-<label>` values |
-| ---------- | ---------------------------- |
-| `scrna`    | `gex`                        |
-| `multiome` | `gex`, `atac`                |
-| `scatac`   | `atac`                       |
+A multiome experiment is stored as two libraries of the same sample:
+a gene-expression library with the `scrna` suffix
+(as defined in [Single-cell RNA Sequencing](single-cell-rna-sequencing.md))
+and an ATAC library with the `scatac` suffix.
+Both libraries are prepared from the same reaction, so they MUST share the
+`sub-<label>`, `ses-<label>`, `sample-<label>`, `acq-<label>` and
+[`lib-<index>`](../appendices/entities.md#lib) entities;
+the suffix tells them apart.
+Both sidecars SHOULD give the multiome assay in `AssayType`.
 
 ### Reads
 
@@ -87,38 +86,36 @@ A guide for using macros can be found at
    "sub-01": {
       "ses-01": {
          "seq": {
-            "sub-01_ses-01_sample-ctx01_lib-atac_multiome.json": "",
-            "sub-01_ses-01_sample-ctx01_lib-atac_read-I1_multiome.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-atac_read-R1_multiome.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-atac_read-R2_multiome.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-atac_read-R3_multiome.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_multiome.json": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_read-I1_multiome.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_read-I2_multiome.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_read-R1_multiome.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_read-R2_multiome.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_read-I1_scatac.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_read-R1_scatac.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_read-R2_scatac.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_read-R3_scatac.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_scatac.json": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_read-I1_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_read-I2_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_read-R1_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_read-R2_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_scrna.json": "",
             },
          },
       },
    "sub-02": {
       "ses-01": {
          "seq": {
-            "sub-02_ses-01_sample-ctx01_lib-atac_read-I1_scatac.fastq.gz": "",
-            "sub-02_ses-01_sample-ctx01_lib-atac_read-R1_scatac.fastq.gz": "",
-            "sub-02_ses-01_sample-ctx01_lib-atac_read-R2_scatac.fastq.gz": "",
-            "sub-02_ses-01_sample-ctx01_lib-atac_read-R3_scatac.fastq.gz": "",
-            "sub-02_ses-01_sample-ctx01_lib-atac_scatac.json": "",
+            "sub-02_ses-01_sample-ctx01_lib-1_read-I1_scatac.fastq.gz": "",
+            "sub-02_ses-01_sample-ctx01_lib-1_read-R1_scatac.fastq.gz": "",
+            "sub-02_ses-01_sample-ctx01_lib-1_read-R2_scatac.fastq.gz": "",
+            "sub-02_ses-01_sample-ctx01_lib-1_read-R3_scatac.fastq.gz": "",
+            "sub-02_ses-01_sample-ctx01_lib-1_scatac.json": "",
             },
          },
       },
    }
 ) }}
 
-## Single-cell multiome and ATAC metadata (sidecar JSON)
+## Single-cell ATAC metadata (sidecar JSON)
 
 As for single-cell RNA sequencing, one sidecar applies to all reads and lanes of a library.
-In multiome data, fields shared by both libraries are repeated in each library's sidecar,
-because a sample-level and a library-level sidecar MUST NOT both exist in the same directory.
 
 <!-- This block generates a metadata table.
 These tables are defined in
@@ -128,13 +125,13 @@ The definitions of the fields specified in these tables may be found in
 A guide for using macros can be found at
  https://github.com/bids-standard/bids-specification/blob/master/macros_doc.md
 -->
-{{ MACROS___make_sidecar_table("seq.MultiomeScatacLibrary") }}
+{{ MACROS___make_sidecar_table("seq.ScatacLibrary") }}
 
 The sequencer fields (`Manufacturer`, `ManufacturersModelName`, `SoftwareVersions`)
 of the [Single-cell RNA Sequencing](single-cell-rna-sequencing.md#hardware-information)
 section also apply.
 
-Example (`sub-01_ses-01_sample-ctx01_lib-atac_multiome.json`):
+Example (`sub-01_ses-01_sample-ctx01_lib-1_scatac.json`):
 
 ```JSON
 {
@@ -168,20 +165,25 @@ Template (in addition to the files defined for single-cell RNA sequencing):
     sub-<label>/
         [ses-<label>/]
             seq/
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-atac[_run-<index>][_desc-<label>]_fragments.<tsv.gz|tsv.gz.tbi|json>
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-atac[_run-<index>][_desc-<label>]_peaks.<bed|json>
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-atac[_run-<index>][_desc-<label>]_peakannotation.<tsv|json>
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-atac[_run-<index>][_desc-<label>]_cutsites.<bw|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<index>[_run-<index>][_desc-<label>]_scatac.<bam|bam.bai|cram|cram.crai|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<index>[_run-<index>][_desc-<label>]_fragments.<tsv.gz|tsv.gz.tbi|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<index>[_run-<index>][_desc-<label>]_peaks.<bed|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<index>[_run-<index>][_desc-<label>]_peakannotation.<tsv|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<index>[_run-<index>][_desc-<label>]_cutsites.<bw|json>
 ```
 
 ### Files covering several libraries
 
-The `lib-<label>` entity is OPTIONAL on count matrices (`counts`), cell tables (`cells`)
-and quality-control tables (`qc`).
-A file without `lib-<label>` covers all libraries of the sample:
-for example, a multiome count matrix holding both gene and peak features,
+Aligned ATAC reads keep the `scatac` suffix
+(see [Alignments](single-cell-rna-sequencing.md#alignments)),
+so the gene-expression and ATAC alignments of one multiome reaction are
+`*_lib-<index>_scrna.bam` and `*_lib-<index>_scatac.bam`.
+Fragments, peaks, peak annotations and cut sites come from ATAC libraries only.
+
+Count matrices (`counts`), cell tables (`cells`) and quality-control tables (`qc`)
+of a multiome reaction MAY cover both libraries:
+for example, a count matrix holding both gene and peak features,
 or a cell table with metrics from both libraries.
-A file about a single library MUST carry `lib-<label>`.
 
 In multiome data, the gene-expression and ATAC libraries use different barcode sequences,
 paired by a fixed translation table.
@@ -221,35 +223,35 @@ A guide for using macros can be found at
 
 ### Cell Ranger ARC and Cell Ranger ATAC outputs
 
-Cell Ranger ARC (`cellranger-arc count`) outputs map to BIDS files as follows:
+Cell Ranger ARC (`cellranger-arc count`) outputs for one reaction (`lib-1`) map to BIDS files as follows:
 
-| Cell Ranger ARC output (`outs/`)                       | BIDS file                                      |
-| ------------------------------------------------------ | ---------------------------------------------- |
-| `raw_feature_bc_matrix.h5`                             | `*_desc-raw_counts.h5` (no `lib-<label>`)      |
-| `filtered_feature_bc_matrix.h5`                        | `*_desc-filtered_counts.h5` (no `lib-<label>`) |
-| `gex_possorted_bam.bam`, `gex_possorted_bam.bam.bai`   | `*_lib-gex_alignment.bam`, `.bam.bai`          |
-| `atac_possorted_bam.bam`, `atac_possorted_bam.bam.bai` | `*_lib-atac_alignment.bam`, `.bam.bai`         |
-| `gex_molecule_info.h5`                                 | `*_lib-gex_molecules.h5`                       |
-| `atac_fragments.tsv.gz`, `atac_fragments.tsv.gz.tbi`   | `*_lib-atac_fragments.tsv.gz`, `.tsv.gz.tbi`   |
-| `atac_peaks.bed`                                       | `*_lib-atac_peaks.bed`                         |
-| `atac_peak_annotation.tsv`                             | `*_lib-atac_peakannotation.tsv`                |
-| `atac_cut_sites.bigwig`                                | `*_lib-atac_cutsites.bw`                       |
-| `per_barcode_metrics.csv`                              | `*_cells.tsv` (converted, no `lib-<label>`)    |
-| `summary.csv`                                          | `*_qc.tsv` (converted, no `lib-<label>`)       |
-| `web_summary.html`, `cloupe.cloupe`, `analysis/`       | (`.source/` only)                              |
+| Cell Ranger ARC output (`outs/`)                       | BIDS file                                 |
+| ------------------------------------------------------ | ----------------------------------------- |
+| `raw_feature_bc_matrix.h5`                             | `*_lib-1_desc-raw_counts.h5`              |
+| `filtered_feature_bc_matrix.h5`                        | `*_lib-1_desc-filtered_counts.h5`         |
+| `gex_possorted_bam.bam`, `gex_possorted_bam.bam.bai`   | `*_lib-1_scrna.bam`, `.bam.bai`           |
+| `atac_possorted_bam.bam`, `atac_possorted_bam.bam.bai` | `*_lib-1_scatac.bam`, `.bam.bai`          |
+| `gex_molecule_info.h5`                                 | `*_lib-1_molecules.h5`                    |
+| `atac_fragments.tsv.gz`, `atac_fragments.tsv.gz.tbi`   | `*_lib-1_fragments.tsv.gz`, `.tsv.gz.tbi` |
+| `atac_peaks.bed`                                       | `*_lib-1_peaks.bed`                       |
+| `atac_peak_annotation.tsv`                             | `*_lib-1_peakannotation.tsv`              |
+| `atac_cut_sites.bigwig`                                | `*_lib-1_cutsites.bw`                     |
+| `per_barcode_metrics.csv`                              | `*_lib-1_cells.tsv` (converted)           |
+| `summary.csv`                                          | `*_lib-1_qc.tsv` (converted)              |
+| `web_summary.html`, `cloupe.cloupe`, `analysis/`       | (`.source/` only)                         |
 
 and Cell Ranger ATAC (`cellranger-atac count`) outputs as follows:
 
-| Cell Ranger ATAC output (`outs/`)                | BIDS file                                    |
-| ------------------------------------------------ | -------------------------------------------- |
-| `raw_peak_bc_matrix.h5`                          | `*_lib-atac_desc-raw_counts.h5`              |
-| `filtered_peak_bc_matrix.h5`                     | `*_lib-atac_desc-filtered_counts.h5`         |
-| `possorted_bam.bam`, `possorted_bam.bam.bai`     | `*_lib-atac_alignment.bam`, `.bam.bai`       |
-| `fragments.tsv.gz`, `fragments.tsv.gz.tbi`       | `*_lib-atac_fragments.tsv.gz`, `.tsv.gz.tbi` |
-| `peaks.bed`                                      | `*_lib-atac_peaks.bed`                       |
-| `singlecell.csv`                                 | `*_lib-atac_cells.tsv` (converted)           |
-| `summary.csv`                                    | `*_lib-atac_qc.tsv` (converted)              |
-| `web_summary.html`, `cloupe.cloupe`, `analysis/` | (`.source/` only)                            |
+| Cell Ranger ATAC output (`outs/`)                | BIDS file                                 |
+| ------------------------------------------------ | ----------------------------------------- |
+| `raw_peak_bc_matrix.h5`                          | `*_lib-1_desc-raw_counts.h5`              |
+| `filtered_peak_bc_matrix.h5`                     | `*_lib-1_desc-filtered_counts.h5`         |
+| `possorted_bam.bam`, `possorted_bam.bam.bai`     | `*_lib-1_scatac.bam`, `.bam.bai`          |
+| `fragments.tsv.gz`, `fragments.tsv.gz.tbi`       | `*_lib-1_fragments.tsv.gz`, `.tsv.gz.tbi` |
+| `peaks.bed`                                      | `*_lib-1_peaks.bed`                       |
+| `singlecell.csv`                                 | `*_lib-1_cells.tsv` (converted)           |
+| `summary.csv`                                    | `*_lib-1_qc.tsv` (converted)              |
+| `web_summary.html`, `cloupe.cloupe`, `analysis/` | (`.source/` only)                         |
 
 For example, a Cell Ranger ARC derivative for one multiome sample:
 
@@ -270,25 +272,25 @@ A guide for using macros can be found at
                         "outs": {},
                         },
                      },
-                  "sub-01_ses-01_sample-ctx01_cells.tsv": "",
-                  "sub-01_ses-01_sample-ctx01_desc-filtered_counts.h5": "-> .source/.../filtered_feature_bc_matrix.h5",
-                  "sub-01_ses-01_sample-ctx01_desc-filtered_counts.json": "",
-                  "sub-01_ses-01_sample-ctx01_desc-raw_counts.h5": "-> .source/.../raw_feature_bc_matrix.h5",
-                  "sub-01_ses-01_sample-ctx01_desc-raw_counts.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_alignment.bam": "-> .source/.../atac_possorted_bam.bam",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_alignment.bam.bai": "-> .source/.../atac_possorted_bam.bam.bai",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_alignment.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_cutsites.bw": "-> .source/.../atac_cut_sites.bigwig",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_fragments.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_fragments.tsv.gz": "-> .source/.../atac_fragments.tsv.gz",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_fragments.tsv.gz.tbi": "-> .source/.../atac_fragments.tsv.gz.tbi",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_peakannotation.tsv": "-> .source/.../atac_peak_annotation.tsv",
-                  "sub-01_ses-01_sample-ctx01_lib-atac_peaks.bed": "-> .source/.../atac_peaks.bed",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam": "-> .source/.../gex_possorted_bam.bam",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam.bai": "-> .source/.../gex_possorted_bam.bam.bai",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_molecules.h5": "-> .source/.../gex_molecule_info.h5",
-                  "sub-01_ses-01_sample-ctx01_qc.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_cells.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.h5": "-> .source/.../filtered_feature_bc_matrix.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-raw_counts.h5": "-> .source/.../raw_feature_bc_matrix.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-raw_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scatac.bam": "-> .source/.../atac_possorted_bam.bam",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scatac.bam.bai": "-> .source/.../atac_possorted_bam.bam.bai",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scatac.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_cutsites.bw": "-> .source/.../atac_cut_sites.bigwig",
+                  "sub-01_ses-01_sample-ctx01_lib-1_fragments.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_fragments.tsv.gz": "-> .source/.../atac_fragments.tsv.gz",
+                  "sub-01_ses-01_sample-ctx01_lib-1_fragments.tsv.gz.tbi": "-> .source/.../atac_fragments.tsv.gz.tbi",
+                  "sub-01_ses-01_sample-ctx01_lib-1_peakannotation.tsv": "-> .source/.../atac_peak_annotation.tsv",
+                  "sub-01_ses-01_sample-ctx01_lib-1_peaks.bed": "-> .source/.../atac_peaks.bed",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scrna.bam": "-> .source/.../gex_possorted_bam.bam",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scrna.bam.bai": "-> .source/.../gex_possorted_bam.bam.bai",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scrna.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_molecules.h5": "-> .source/.../gex_molecule_info.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-1_qc.tsv": "",
                   },
                },
             },

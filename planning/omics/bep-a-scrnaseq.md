@@ -12,7 +12,7 @@ In scope:
 - Raw data: FASTQ files, one set per subject, sample and library type.
 - Pooled libraries (cell hashing, genotype multiplexing): the pooled FASTQs go in `sourcedata/`,
   and per-subject demultiplexed FASTQs are the raw data.
-- Gene-expression libraries, identified by `lib-gex`. The `lib-` entity is there so later BEPs
+- Gene-expression libraries (suffix `scrna`), one per reaction (`lib-<index>`). The `lib-` entity is there so later BEPs
   can add library types.
 - Derivatives: alignment (BAM/CRAM), per-donor count matrices, multi-donor merged count
   matrices (in `cohort-<label>/`), per-cell metadata, QC reports.
@@ -49,12 +49,12 @@ samples.json
 sub-01/
   ses-01/
     seq/
-      sub-01_ses-01_sample-ctx01_lib-gex_scrna.json             # sidecar for all reads of the library
-      sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-R1_scrna.fastq.gz
-      sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-R2_scrna.fastq.gz
-      sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-I1_scrna.fastq.gz
-      sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-I2_scrna.fastq.gz
-      sub-01_ses-01_sample-ctx01_lib-gex_lane-2_read-R1_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-1_scrna.json             # sidecar for all reads of the library
+      sub-01_ses-01_sample-ctx01_lib-1_lane-1_read-R1_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-1_lane-1_read-R2_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-1_lane-1_read-I1_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-1_lane-1_read-I2_scrna.fastq.gz
+      sub-01_ses-01_sample-ctx01_lib-1_lane-2_read-R1_scrna.fastq.gz
       ...
 ```
 
@@ -68,13 +68,13 @@ produced by demultiplexing.
 sourcedata/
   seq/
     pool-p01/
-      pool-p01_lib-gex_lane-1_read-R1_scrna.fastq.gz
-      pool-p01_lib-hto_lane-1_read-R1_scrna.fastq.gz     # hashing reads: sourcedata only
+      pool-p01_lib-1_lane-1_read-R1_scrna.fastq.gz
+      pool-p01_lib-1_lane-1_read-R1_hto.fastq.gz       # hashing reads: sourcedata only
       ...
       pool-p01_assignments.tsv          # cell barcode -> participant_id / doublet / unassigned
 sub-01/ses-01/seq/
   sub-01_ses-01_sample-blood01_scrna.json        # includes the Demultiplexing object (5.2)
-  sub-01_ses-01_sample-blood01_lib-gex_read-R1_scrna.fastq.gz
+  sub-01_ses-01_sample-blood01_lib-1_read-R1_scrna.fastq.gz
   ...
 sub-02/ses-01/seq/
   ...
@@ -99,7 +99,7 @@ Consequences to state in the spec:
 
 ```text
 sub-<label>/[ses-<label>/]seq/
-  sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_lane-<index>]_read-<label>_<suffix>.fastq.gz
+  sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<index>[_run-<index>][_lane-<index>]_read-<label>_<suffix>.fastq.gz
 ```
 
 Notes:
@@ -107,18 +107,19 @@ Notes:
 - `sample-` is REQUIRED (each library comes from a physical sample described in `samples.tsv`).
   Dissociated cell or nuclei suspensions are their own sample rows, with `derived_from`
   pointing at the tissue.
-- `lib-` is REQUIRED on data files, including `lib-gex` when gene expression is the only
-  library. Its values come from a fixed list in the schema (validated). The only value in this
-  BEP is `gex` (gene expression). Later BEPs extend the list (`sb` for spatial barcodes in
-  BEP C, possibly `atac` in BEP B, and `hto` / `adt` / `crispr` if feature-barcode libraries
-  are added).
+- `lib-<index>` is REQUIRED on data files and identifies the reaction (GEM well, Flex
+  probe-barcode partition), `lib-1` when there is only one. The library type is the suffix
+  (`scrna`; later `scatac`, `sb`), so libraries of one reaction share `lib-<index>`.
+  (Revised during BEP C; it was a fixed list of library types, `lib-gex`.)
+- `run-<index>` is OPTIONAL and distinguishes sequencing runs of one library (re-sequencing
+  for depth); all-or-none within a library.
 - `read-` is REQUIRED on FASTQ files: `R1`, `R2`, `R3`, `I1`, `I2`.
 - `lane-` is OPTIONAL (Q3, decided): used on every FASTQ of a library when its reads are kept
   split by lane, omitted when lanes were concatenated. Never on sidecars; `run-` MUST NOT be used
   for lanes.
 - Suffix = assay (`scrna`). Sidecars never carry `read-`: one sidecar applies to all reads of a
-  library. The sidecar is RECOMMENDED to carry `lib-` (`..._lib-gex_scrna.json`). It MAY omit
-  `lib-` to cover every library of the sample, but a sample-level and a library-level sidecar
+  library. A sidecar with `lib-` (`..._lib-1_scrna.json`) covers one reaction's library;
+  without it, every reaction of the sample. A sample-level and a library-level sidecar
   MUST NOT both exist in the same directory. That would break the inheritance principle
   ("There MUST NOT be multiple metadata files applicable to a data file at one level",
   `src/common-principles.md`), and the validator reports `MULTIPLE_INHERITABLE_FILES`.
@@ -136,7 +137,7 @@ Notes:
 | extension | `.fastq.gz` | raw reads |
 | column (`samples.tsv`) | `pool_id` | pool the sample's cells were sequenced in |
 | directory rule | `cohort-<label>/` at derivative root | today `cohort` is only allowed inside `tpl-<label>/` (`src/schema/rules/directories.yaml`); allow it as a top-level, `sub`-like folder in derivatives |
-| derivative suffixes | `counts`, `cells`, `alignment`, `molecules`, `qc` | processed outputs |
+| derivative suffixes | `counts`, `cells`, `molecules`, `qc`; aligned reads keep the raw suffix (`_scrna.bam`) | processed outputs |
 | derivative extensions | `.h5`, `.h5ad`, `.bam`, `.bam.bai`, `.cram`, `.cram.crai` (no MTX directories) | |
 
 Entity order (draft): `sub`, `ses`, `sample`, `acq`, `lib`, `run`, `lane`, `read`.
@@ -207,17 +208,17 @@ derivatives/cellranger/
   dataset_description.json
   cohorts.tsv                                   # cohort membership
   sub-01/ses-01/seq/
-    sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.h5
-    sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json
-    sub-01_ses-01_sample-ctx01_lib-gex_cells.tsv
-    sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam
-    sub-01_ses-01_sample-ctx01_lib-gex_qc.tsv
+    sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.h5
+    sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.json
+    sub-01_ses-01_sample-ctx01_lib-1_cells.tsv
+    sub-01_ses-01_sample-ctx01_lib-1_scrna.bam
+    sub-01_ses-01_sample-ctx01_lib-1_qc.tsv
   sub-02/...
   cohort-all/
     seq/
-      cohort-all_lib-gex_desc-merged_counts.h5ad
-      cohort-all_lib-gex_desc-merged_counts.json   # Sources, batch correction / integration
-      cohort-all_lib-gex_desc-merged_cells.tsv     # participant_id, session_id, sample_id per cell
+      cohort-all_desc-merged_counts.h5ad
+      cohort-all_desc-merged_counts.json   # Sources, batch correction / integration
+      cohort-all_desc-merged_cells.tsv     # participant_id, session_id, sample_id per cell
 ```
 
   `cohorts.tsv`, at the derivative root: one row per member, with columns `cohort_id`,
@@ -271,7 +272,12 @@ derivatives/cellranger/
 | 2026-12-10 | Derivatives: one derivative dataset per tool (`cellranger`, `cellbender`); CellBender refers to Cell Ranger's raw matrix via `DatasetLinks` and `Sources`. Only `cellranger count` is covered (not `multi`). |
 | 2026-12-10 | Native tool outputs are kept unchanged in a hidden `.source/<run-id>/` directory next to the BIDS files (`sub-*/[ses-*/]seq/.source/`), not in `sourcedata/` and not in a bidsignored `source/`; BIDS-named files are relative symlinks to them. Converted files (`qc.tsv`, `cells.tsv`) are regular files. |
 | 2026-12-10 | In scope: raw/filtered counts, BAM/CRAM + index, `molecule_info.h5`, metrics; CellBender denoised (all droplets and cells only), cell calls, metrics. Out of scope: HTML reports (kept in `.source/` only), `.cloupe`, Cell Ranger `analysis/`, MTX directories, CellBender posterior. |
-| 2026-12-10 | One sidecar per library (`..._lib-gex_scrna.json`), with no `read-`; a sample-level and a library-level sidecar can't both exist in one directory (required by the inheritance principle, found during validation). |
+| 2026-12-10 | (During BEP C) `run-<index>` = separate reactions of one sample (GEM wells, Flex probe-barcode partitions); libraries of one reaction share it; re-sequencing a library is concatenated, not a new run. Superseded below. |
+| 2026-12-10 | (During BEP C) `lib-<index>` = the reaction (GEM well, Flex probe-barcode partition), REQUIRED (`lib-1` with one reaction); libraries of different types from one reaction share it and the suffix gives the type. Supersedes Q7/Q8 and the `gex`/`hto`/`adt` value list. |
+| 2026-12-10 | (During BEP C) `run-<index>` = sequencing run of a library (re-sequencing for depth), OPTIONAL, all-or-none within a library; `lane-` is all-or-none within a run. |
+| 2026-12-10 | (During BEP C) The `alignment` suffix is dropped: aligned reads keep the raw suffix (`*_lib-1_scrna.bam`), as processed imaging data keep theirs. |
+| 2026-12-10 | (During BEP C) 10x Flex in scope: `Demultiplexing.Method` `"probe barcode"`, `Demultiplexing.ProbeBarcodes`, `ProbeSet` sidecar field, `cellranger multi` `per_sample_outs/` mapping. |
+| 2026-12-10 | One sidecar per library (`..._lib-1_scrna.json`), with no `read-`; a sample-level and a library-level sidecar can't both exist in one directory (required by the inheritance principle, found during validation). |
 
 ## 9. Schema draft status
 
@@ -280,7 +286,7 @@ Drafted in `src/schema/` (passes the schema test suite and yamllint):
 | Piece | Where |
 |-------|-------|
 | `seq` datatype and modality | `objects/datatypes.yaml`, `objects/modalities.yaml`, `rules/modalities.yaml` |
-| `lib-` entity (enum: `gex`), `read-` entity (enum: `R1 R2 R3 I1 I2`) | `objects/entities.yaml`, `objects/enums.yaml`; order in `rules/entities.yaml` (`lib` after `acq`, `read` after `run`) |
+| `lib-` entity (index: reaction), `read-` entity (enum: `R1 R2 R3 I1 I2`) | `objects/entities.yaml`, `objects/enums.yaml`; order in `rules/entities.yaml` (`lib` after `acq`, `read` after `run`) |
 | `scrna`, `counts`, `cells` suffixes; `.fastq.gz`, `.h5`, `.h5ad` extensions | `objects/suffixes.yaml`, `objects/extensions.yaml` |
 | Raw file rules (FASTQ: `read-` required; sidecar: no `read-`, `lib-` optional) | `rules/files/raw/seq.yaml` |
 | Derivative file rules (`counts`, `cells`, with optional `cohort-`) | `rules/files/deriv/sequencing.yaml` |
@@ -314,7 +320,7 @@ Notes and gaps:
 - `Demultiplexing` is OPTIONAL in the schema with a "required if pooled" note; it is enforced by
   `SEQ_DEMULTIPLEXING_MISSING`, which needs the new `subject.samples` context (see below).
 - Derivatives for Cell Ranger (`count`) and CellBender (`remove-background`) are in the schema
-  and spec page: `alignment` (.bam/.bam.bai/.cram/.cram.crai), `molecules` (.h5), `qc` (.tsv,
+  and spec page: aligned reads with the raw suffix (`_scrna.bam`/`.bam.bai`/`.cram`/`.cram.crai`), `molecules` (.h5), `qc` (.tsv,
   `metric`/`value` columns), plus `IncludeIntrons` and `AmbientRNARemoved` on count matrices and
   a `cell_probability` column in `cells.tsv`. The example dataset has both derivative datasets,
   with native outputs in a hidden `sub-*/ses-*/seq/.source/<run-id>/` directory and BIDS-named

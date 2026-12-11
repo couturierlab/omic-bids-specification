@@ -39,8 +39,8 @@ DemultiplexingPoolMismatch:
       sidecar.Demultiplexing.PoolID
       == subject.samples.pool_id[index(subject.samples.sample_id, "sample-" + entities.sample)]
 
-# Lanes are all-or-none within a library: if this file carries lane-<index>,
-# no file of the same library may lack it. Files are identical up to `_lane-<index>`,
+# Lanes are all-or-none within a library's sequencing run: if this file carries lane-<index>,
+# no file of the same library and run may lack it. Files are identical up to `_lane-<index>`,
 # so the lane-less names are built by cutting `_lane-<index>_read-<label>_<suffix><extension>`
 # off the path (13 = the characters of "_lane-", "_read-" and "_") and appending each
 # possible `_read-<label>_<suffix><extension>`.
@@ -48,9 +48,10 @@ LaneMixed:
   issue:
     code: SEQ_LANE_MIXED
     message: |
-      This library has FASTQ files both with and without the 'lane-<index>' entity.
-      If a library's reads are split by lane, every FASTQ file of the library MUST carry
-      'lane-<index>'; if the lanes were concatenated, none of them carries it.
+      This library has FASTQ files from one sequencing run both with and without the
+      'lane-<index>' entity.
+      If a run's reads are split by lane, every FASTQ file of the library from that run MUST
+      carry 'lane-<index>'; if the lanes were concatenated, none of them carries it.
     level: error
   selectors:
     - datatype == "seq"
@@ -131,35 +132,3 @@ SeqDerivativeSubjectOrCohort:
   checks:
     - '"sub" in entities || "cohort" in entities'
     - '!("sub" in entities && "cohort" in entities)'
-
-# Draft BEP B: which library types each assay may contain.
-LibraryAssayMismatch:
-  issue:
-    code: SEQ_LIBRARY_ASSAY_MISMATCH
-    message: |
-      The 'lib-<label>' value is not allowed for this assay.
-      'scrna' files MUST use 'lib-gex'; 'multiome' files MUST use 'lib-gex' or 'lib-atac';
-      'scatac' files MUST use 'lib-atac'.
-    level: error
-  selectors:
-    - datatype == "seq"
-    - intersects([suffix], ["scrna", "multiome", "scatac"])
-    - '"lib" in entities'
-  checks:
-    - |
-      (suffix == "scrna" && entities.lib == "gex")
-      || (suffix == "multiome" && index(["gex", "atac"], entities.lib) != null)
-      || (suffix == "scatac" && entities.lib == "atac")
-
-AtacDerivativeLibrary:
-  issue:
-    code: SEQ_ATAC_DERIVATIVE_LIBRARY
-    message: |
-      Fragments, peaks, peak annotation and cut-site files MUST use 'lib-atac'.
-    level: error
-  selectors:
-    - dataset.dataset_description.DatasetType == "derivative"
-    - datatype == "seq"
-    - intersects([suffix], ["fragments", "peaks", "peakannotation", "cutsites"])
-  checks:
-    - entities.lib == "atac"

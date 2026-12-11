@@ -89,18 +89,6 @@ cell_or_nucleus_nucleus:
   display_name: Nucleus
   description: |
     Isolated nuclei were captured (single-nucleus RNA sequencing).
-atac_library:
-  value: atac
-  display_name: Chromatin accessibility library
-  description: |
-    A transposase-accessible chromatin (ATAC) library, as produced by single-cell ATAC
-    sequencing and single-cell multiome protocols.
-gene_expression_library:
-  value: gex
-  display_name: Gene expression library
-  description: |
-    A gene-expression (cDNA) library, as produced by single-cell or single-nucleus
-    RNA sequencing protocols.
 index_read_1:
   value: I1
   display_name: Index read 1

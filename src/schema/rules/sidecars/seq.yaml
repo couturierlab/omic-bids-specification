@@ -2,6 +2,7 @@
 # Single-cell / single-nucleus RNA sequencing (draft BEP, see planning/omics/)
 SeqHardware:
   selectors:
+    - dataset.dataset_description.DatasetType != "derivative"
     - datatype == "seq"
   fields:
     Manufacturer: recommended
@@ -10,8 +11,32 @@ SeqHardware:
 
 ScrnaLibrary:
   selectors:
+    - dataset.dataset_description.DatasetType != "derivative"
     - datatype == "seq"
     - suffix == "scrna"
+  fields:
+    AssayType: required
+    AssayOntologyTerm: recommended
+    CellOrNucleus: required
+    LibraryKitName: recommended
+    LibraryKitVersion: recommended
+    ReadStructure: recommended
+    TargetCellCount: recommended
+    ProbeSet:
+      level: optional
+      level_addendum: recommended for probe-based assays (for example, 10x Genomics Flex)
+    Demultiplexing:
+      level: optional
+      level_addendum: |
+        required if the sample's `pool_id` in `samples.tsv` is not `n/a`
+
+# Single-cell ATAC, standalone or as part of a multiome experiment (draft BEP B):
+# same fields as ScrnaLibrary.
+ScatacLibrary:
+  selectors:
+    - dataset.dataset_description.DatasetType != "derivative"
+    - datatype == "seq"
+    - suffix == "scatac"
   fields:
     AssayType: required
     AssayOntologyTerm: recommended
@@ -25,19 +50,18 @@ ScrnaLibrary:
       level_addendum: |
         required if the sample's `pool_id` in `samples.tsv` is not `n/a`
 
-# Single-cell multiome and single-cell ATAC (draft BEP B): same fields as ScrnaLibrary.
-MultiomeScatacLibrary:
+# Single-cell spatial barcoding (draft BEP C).
+SbLibrary:
   selectors:
+    - dataset.dataset_description.DatasetType != "derivative"
     - datatype == "seq"
-    - intersects([suffix], ["multiome", "scatac"])
+    - suffix == "sb"
   fields:
     AssayType: required
-    AssayOntologyTerm: recommended
-    CellOrNucleus: required
+    TileID: required
     LibraryKitName: recommended
     LibraryKitVersion: recommended
     ReadStructure: recommended
-    TargetCellCount: recommended
     Demultiplexing:
       level: optional
       level_addendum: |

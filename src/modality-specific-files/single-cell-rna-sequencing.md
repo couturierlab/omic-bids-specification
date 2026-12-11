@@ -7,7 +7,8 @@
     [Open questions](#open-questions).
 
 This section covers droplet-based single-cell (scRNA-seq) and single-nucleus (snRNA-seq)
-RNA sequencing, such as 10x Genomics 3' and 5' gene expression.
+RNA sequencing, such as 10x Genomics 3' and 5' gene expression and the probe-based
+10x Genomics Flex assay.
 Data are stored in the `seq/` [data type](../glossary.md#data_type-common_principles)
 directory, which is shared by sequencing-based modalities;
 the assay is identified by the [suffix](../glossary.md#suffix-common_principles) (`scrna`).
@@ -19,8 +20,13 @@ The following are out of scope here:
     Hashing reads used to demultiplex a pool are kept in `sourcedata/`
     (see [Pooled libraries](#pooled-libraries)).
 
--   Single-cell multiome (gene expression and chromatin accessibility) and
-    spatial transcriptomics.
+-   Other library types of the same cells, described in their own sections:
+    chromatin accessibility libraries, including the ATAC library of a multiome experiment
+    ([Single-cell Multiome and ATAC Sequencing](single-cell-multiome-and-atac-sequencing.md)),
+    and spatial barcode libraries
+    ([Single-cell Spatial Barcoding](single-cell-spatial-barcoding.md)).
+
+-   Spatial transcriptomics.
 
 -   Plate-based, full-length protocols (for example, Smart-seq) and bulk RNA sequencing.
 
@@ -65,13 +71,18 @@ Each library is prepared from a physical sample described in the
 A cell or nucleus suspension made by dissociating a tissue is its own sample,
 with `derived_from` pointing at the tissue sample.
 
-The [`lib-<label>`](../appendices/entities.md#lib) entity is REQUIRED on data files and
-gives the type of sequencing library.
-Its values come from a fixed list; the only value defined in this section is `gex`
-(gene expression).
-`lib-gex` MUST be used even when gene expression is the only library prepared from the sample.
-Several libraries made from one sample share the same cell barcodes,
-so the entity keeps them together under one `sample-<label>`.
+The [`lib-<index>`](../appendices/entities.md#lib) entity is REQUIRED on data files and
+identifies the reaction the library was prepared from:
+for example, one 10x Genomics channel (GEM well),
+or one probe barcode of a sample split across several probe barcodes in a
+10x Genomics Flex experiment.
+It MUST be used even when the sample has a single reaction (`lib-1`).
+Each reaction has its own cell barcodes, so the reads of different reactions
+MUST NOT be combined.
+The type of library is given by the suffix (`scrna` for gene expression),
+so libraries of different types prepared from the same reaction
+(for example, the gene-expression and ATAC libraries of a multiome experiment)
+share the same `lib-<index>`.
 
 The [`read-<label>`](../appendices/entities.md#read) entity is REQUIRED on FASTQ files and
 names the read stored in the file: `R1`, `R2` and `R3` for sequencing reads,
@@ -81,16 +92,20 @@ All reads of one library MUST share every other entity.
 The [`acq-<label>`](../appendices/entities.md#acq) entity MAY be used to distinguish
 libraries from the same sample made with different chemistries or protocols.
 
-The [`run-<index>`](../appendices/entities.md#run) entity MAY be used when the same
-library type is prepared more than once from the same sample with identical parameters.
+The [`run-<index>`](../appendices/entities.md#run) entity is OPTIONAL and distinguishes
+sequencing runs of the same library:
+when a library is sequenced again (for example, to add depth),
+the reads of each sequencing run MAY be kept apart with `run-<index>`.
+If they are, every FASTQ file of that library MUST carry `run-<index>`.
 
 The [`lane-<index>`](../appendices/entities.md#lane) entity is OPTIONAL and gives the
 sequencer lane the reads were sequenced on.
-If a library's reads are kept split by lane, every FASTQ file of that library MUST carry
-`lane-<index>`; if they were concatenated across lanes, none of them carries it.
+If the reads of a sequencing run are kept split by lane, every FASTQ file of that library
+and run MUST carry `lane-<index>`; if they were concatenated across lanes, none of them
+carries it.
 Lane indices start at 1 and follow the sequencer's lane numbering
 (for example, `L001` in Illumina filenames becomes `lane-1`).
-Splitting a library across lanes does not make separate runs:
+Lanes of one sequencing run are not separate runs:
 `run-<index>` MUST NOT be used to distinguish lanes.
 
 For example, one subject with a cortical tissue sample (`sample-ctx`) dissociated into a
@@ -108,15 +123,15 @@ A guide for using macros can be found at
    "sub-01": {
       "ses-01": {
          "seq": {
-            "sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-I1_scrna.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-I2_scrna.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-R1_scrna.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_lane-1_read-R2_scrna.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_lane-2_read-I1_scrna.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_lane-2_read-I2_scrna.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_lane-2_read-R1_scrna.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_lane-2_read-R2_scrna.fastq.gz": "",
-            "sub-01_ses-01_sample-ctx01_lib-gex_scrna.json": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_lane-1_read-I1_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_lane-1_read-I2_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_lane-1_read-R1_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_lane-1_read-R2_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_lane-2_read-I1_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_lane-2_read-I2_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_lane-2_read-R1_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_lane-2_read-R2_scrna.fastq.gz": "",
+            "sub-01_ses-01_sample-ctx01_lib-1_scrna.json": "",
             },
          },
       },
@@ -127,16 +142,21 @@ A guide for using macros can be found at
 
 One sidecar applies to all reads and lanes of a library, so sidecar filenames never carry
 the `read-<label>` or `lane-<index>` entities.
-The sidecar is RECOMMENDED to carry `lib-<label>` (`*_lib-gex_scrna.json`).
-It MAY omit `lib-<label>` to apply to every library of the sample,
-but a sample-level and a library-level sidecar MUST NOT both exist in the same directory,
+A sidecar with `lib-<index>` (`*_lib-1_scrna.json`) applies to one reaction's library;
+a sidecar without it (`*_scrna.json`) applies to the libraries of every reaction of the sample.
+A sidecar MAY also carry `run-<index>` when sequencing runs differ (for example, in sequencer).
+Only one of these levels may be used in a directory:
+two sidecars applying to the same file MUST NOT both exist in the same directory,
 as per the [inheritance principle](../common-principles.md#the-inheritance-principle).
 
 ### Pooled libraries
 
-Cells from several subjects are often pooled into one library and assigned back to
-their subjects afterwards, by cell hashing, by genotype, or both.
-In that case:
+Cells from several subjects or samples are often pooled into one library and assigned back
+afterwards, by cell hashing, by genotype, or both.
+Probe-based assays such as 10x Genomics Flex pool samples in the same way:
+each sample (or each reaction of a sample) is hybridized with probes carrying its own probe
+barcode, and the reads are assigned back by that barcode (`Method` `"probe barcode"`).
+In all these cases:
 
 -   The pooled reads, as they came off the sequencer, are kept in
     [`sourcedata/`](../common-principles.md#source-vs-raw-vs-derived-data),
@@ -144,7 +164,8 @@ In that case:
     The layout `sourcedata/seq/pool-<label>/` is RECOMMENDED.
 
 -   The raw data under each `sub-<label>/` directory are the per-subject FASTQ files
-    produced by demultiplexing.
+    produced by demultiplexing, one set per sample and reaction (`lib-<index>`;
+    for example, one per probe barcode when a sample was split across several).
     They contain only reads whose cell barcode was assigned to that subject;
     doublets and unassigned cells remain only in `sourcedata/`.
 
@@ -173,33 +194,39 @@ A guide for using macros can be found at
          "pool-p01": {
             "pool-p01_assignments.tsv": "",
             "pool-p01_hashtags.csv": "",
-            "pool-p01_lib-gex_read-R1_scrna.fastq.gz": "",
-            "pool-p01_lib-gex_read-R2_scrna.fastq.gz": "",
-            "pool-p01_lib-hto_read-R1_scrna.fastq.gz": "",
-            "pool-p01_lib-hto_read-R2_scrna.fastq.gz": "",
+            "pool-p01_lib-1_read-R1_scrna.fastq.gz": "",
+            "pool-p01_lib-1_read-R2_scrna.fastq.gz": "",
+            "pool-p01_lib-1_read-R1_hto.fastq.gz": "",
+            "pool-p01_lib-1_read-R2_hto.fastq.gz": "",
             },
          },
       },
    "sub-02": {
       "ses-01": {
          "seq": {
-            "sub-02_ses-01_sample-blood01_lib-gex_read-R1_scrna.fastq.gz": "",
-            "sub-02_ses-01_sample-blood01_lib-gex_read-R2_scrna.fastq.gz": "",
-            "sub-02_ses-01_sample-blood01_lib-gex_scrna.json": "",
+            "sub-02_ses-01_sample-blood01_lib-1_read-R1_scrna.fastq.gz": "",
+            "sub-02_ses-01_sample-blood01_lib-1_read-R2_scrna.fastq.gz": "",
+            "sub-02_ses-01_sample-blood01_lib-1_scrna.json": "",
             },
          },
       },
    "sub-03": {
       "ses-01": {
          "seq": {
-            "sub-03_ses-01_sample-blood01_lib-gex_read-R1_scrna.fastq.gz": "",
-            "sub-03_ses-01_sample-blood01_lib-gex_read-R2_scrna.fastq.gz": "",
-            "sub-03_ses-01_sample-blood01_lib-gex_scrna.json": "",
+            "sub-03_ses-01_sample-blood01_lib-1_read-R1_scrna.fastq.gz": "",
+            "sub-03_ses-01_sample-blood01_lib-1_read-R2_scrna.fastq.gz": "",
+            "sub-03_ses-01_sample-blood01_lib-1_scrna.json": "",
             },
          },
       },
    }
 ) }}
+
+For probe-barcode pools, the `ProbeBarcodes` field of `Demultiplexing` gives the probe
+barcodes assigned to each file.
+Cell Ranger (`cellranger multi`) does not write per-sample FASTQ files;
+they can be produced by splitting the pooled reads on the probe barcode,
+or from the per-sample alignments with 10x Genomics `bamtofastq`.
 
 Since `sourcedata/` is not validated, its layout is only RECOMMENDED.
 What is normative is that the raw files record which pool they came from (`pool_id`)
@@ -252,7 +279,7 @@ and a guide for using macros can be found at
 
 ### Example sidecar JSON files
 
-A library from a single subject (`sub-01_ses-01_sample-ctx01_lib-gex_scrna.json`):
+A library from a single subject (`sub-01_ses-01_sample-ctx01_lib-1_scrna.json`):
 
 ```JSON
 {
@@ -274,7 +301,7 @@ A library from a single subject (`sub-01_ses-01_sample-ctx01_lib-gex_scrna.json`
 }
 ```
 
-A library demultiplexed from a hashed pool (`sub-02_ses-01_sample-blood01_lib-gex_scrna.json`):
+A library demultiplexed from a hashed pool (`sub-02_ses-01_sample-blood01_lib-1_scrna.json`):
 
 ```JSON
 {
@@ -288,6 +315,25 @@ A library demultiplexed from a hashed pool (`sub-02_ses-01_sample-blood01_lib-ge
         "SourceFiles": ["sourcedata/seq/pool-p01/"],
         "HashtagReference": "sourcedata/seq/pool-p01/pool-p01_hashtags.csv",
         "CellsAssigned": 2412
+    }
+}
+```
+
+A library from one reaction of a sample split across two Flex probe barcodes
+(`sub-04_ses-01_sample-sec01_lib-2_scrna.json`):
+
+```JSON
+{
+    "AssayType": "10x Genomics Chromium GEM-X Flex Gene Expression",
+    "CellOrNucleus": "nucleus",
+    "ProbeSet": "Chromium Mouse Transcriptome Probe Set v1.1.0",
+    "Demultiplexing": {
+        "PoolID": "pool-flex01",
+        "Method": "probe barcode",
+        "ProbeBarcodes": ["BC002"],
+        "Software": "cellranger multi",
+        "SoftwareVersion": "9.0.0",
+        "SourceFiles": ["sourcedata/seq/pool-flex01/"]
     }
 }
 ```
@@ -330,6 +376,10 @@ in `Sources`.
 
 Processing is done per subject, from the demultiplexed per-subject FASTQ files;
 there are no pool-level count matrices.
+Files made from one reaction carry its `lib-<index>`;
+files combining all reactions of a sample omit it.
+Sequencing runs of a library are processed together, so derivatives usually omit
+`run-<index>`.
 
 Template:
 
@@ -340,15 +390,15 @@ Template:
         [ses-<label>/]
             seq/
                 [.source/]
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_counts.<h5|h5ad|json>
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_cells.<tsv|json>
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_alignment.<bam|bam.bai|cram|cram.crai|json>
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_molecules.<h5|json>
-                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<label>[_run-<index>][_desc-<label>]_qc.<tsv|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>][_lib-<index>][_run-<index>][_desc-<label>]_counts.<h5|h5ad|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>][_lib-<index>][_run-<index>][_desc-<label>]_cells.<tsv|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<index>[_run-<index>][_desc-<label>]_scrna.<bam|bam.bai|cram|cram.crai|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>]_lib-<index>[_run-<index>][_desc-<label>]_molecules.<h5|json>
+                sub-<label>[_ses-<label>]_sample-<label>[_acq-<label>][_lib-<index>][_run-<index>][_desc-<label>]_qc.<tsv|json>
     cohort-<label>/
         seq/
-            cohort-<label>[_acq-<label>]_lib-<label>[_desc-<label>]_counts.<h5|h5ad|json>
-            cohort-<label>[_acq-<label>]_lib-<label>[_desc-<label>]_cells.<tsv|json>
+            cohort-<label>[_acq-<label>][_desc-<label>]_counts.<h5|h5ad|json>
+            cohort-<label>[_acq-<label>][_desc-<label>]_cells.<tsv|json>
 ```
 
 ### Native pipeline outputs
@@ -357,7 +407,7 @@ Processing tools write their outputs in their own layout and with their own file
 These native outputs MAY be kept, unchanged, in a hidden `.source/` directory next to the
 BIDS files that are made from them (`sub-<label>/[ses-<label>/]seq/.source/`),
 in one directory per library
-(for example, `.source/sub-01_ses-01_sample-ctx01_lib-gex/`, as given to
+(for example, `.source/sub-01_ses-01_sample-ctx01_lib-1/`, as given to
 `cellranger count --id`).
 As a hidden directory, `.source/` is not subject to BIDS validation
 (see [Filenames](../common-principles.md#filenames)).
@@ -383,12 +433,27 @@ For example, Cell Ranger outputs map to BIDS files as follows:
 | ---------------------------------------------------------- | ---------------------------------------- |
 | `raw_feature_bc_matrix.h5`                                 | `*_desc-raw_counts.h5`                   |
 | `filtered_feature_bc_matrix.h5`                            | `*_desc-filtered_counts.h5`              |
-| `possorted_genome_bam.bam`, `possorted_genome_bam.bam.bai` | `*_alignment.bam`, `*_alignment.bam.bai` |
+| `possorted_genome_bam.bam`, `possorted_genome_bam.bam.bai` | `*_scrna.bam`, `*_scrna.bam.bai`         |
 | `molecule_info.h5`                                         | `*_molecules.h5`                         |
 | `metrics_summary.csv`                                      | `*_qc.tsv` (converted)                   |
 | `web_summary.html`, `cloupe.cloupe`, `analysis/`           | (`.source/` only)                        |
 
-and CellBender `remove-background` outputs as follows:
+For probe-based (Flex) pools processed with `cellranger multi`,
+the per-sample outputs (`outs/per_sample_outs/<sample>/`) map to the BIDS files of that sample
+(and run):
+
+| Cell Ranger output (`per_sample_outs/<sample>/`)                    | BIDS file                                |
+| ------------------------------------------------------------------- | ---------------------------------------- |
+| `count/sample_raw_feature_bc_matrix.h5`                             | `*_desc-raw_counts.h5`                   |
+| `count/sample_filtered_feature_bc_matrix.h5`                        | `*_desc-filtered_counts.h5`              |
+| `count/sample_alignments.bam`, `count/sample_alignments.bam.bai`    | `*_scrna.bam`, `*_scrna.bam.bai`         |
+| `count/sample_molecule_info.h5`                                     | `*_molecules.h5`                         |
+| `metrics_summary.csv`                                               | `*_qc.tsv` (converted)                   |
+| `web_summary.html`, `count/sample_cloupe.cloupe`, `count/analysis/` | (`.source/` only)                        |
+
+Pool-level outputs of `cellranger multi` (`outs/multi/`) are kept in `.source/` only.
+
+CellBender `remove-background` outputs map as follows:
 
 | CellBender output                                    | BIDS file                           |
 | ---------------------------------------------------- | ----------------------------------- |
@@ -411,7 +476,7 @@ A guide for using macros can be found at
             "ses-01": {
                "seq": {
                   ".source": {
-                     "sub-01_ses-01_sample-ctx01_lib-gex": {
+                     "sub-01_ses-01_sample-ctx01_lib-1": {
                         "output.h5": "",
                         "output_cell_barcodes.csv": "",
                         "output_filtered.h5": "",
@@ -419,12 +484,12 @@ A guide for using macros can be found at
                         "output_report.html": "",
                         },
                      },
-                  "sub-01_ses-01_sample-ctx01_lib-gex_cells.tsv": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-denoised_counts.h5": "-> .source/.../output.h5",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-denoised_counts.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-denoisedfiltered_counts.h5": "-> .source/.../output_filtered.h5",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-denoisedfiltered_counts.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_qc.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_cells.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-denoised_counts.h5": "-> .source/.../output.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-denoised_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-denoisedfiltered_counts.h5": "-> .source/.../output_filtered.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-denoisedfiltered_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_qc.tsv": "",
                   },
                },
             },
@@ -435,7 +500,7 @@ A guide for using macros can be found at
             "ses-01": {
                "seq": {
                   ".source": {
-                     "sub-01_ses-01_sample-ctx01_lib-gex": {
+                     "sub-01_ses-01_sample-ctx01_lib-1": {
                         "outs": {
                            "filtered_feature_bc_matrix.h5": "",
                            "metrics_summary.csv": "",
@@ -447,16 +512,16 @@ A guide for using macros can be found at
                            },
                         },
                      },
-                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam": "-> .source/.../outs/possorted_genome_bam.bam",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.bam.bai": "-> .source/.../outs/possorted_genome_bam.bam.bai",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_alignment.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_cells.tsv": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.h5": "-> .source/.../outs/filtered_feature_bc_matrix.h5",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-raw_counts.h5": "-> .source/.../outs/raw_feature_bc_matrix.h5",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-raw_counts.json": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_molecules.h5": "-> .source/.../outs/molecule_info.h5",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_qc.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scrna.bam": "-> .source/.../outs/possorted_genome_bam.bam",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scrna.bam.bai": "-> .source/.../outs/possorted_genome_bam.bam.bai",
+                  "sub-01_ses-01_sample-ctx01_lib-1_scrna.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_cells.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.h5": "-> .source/.../outs/filtered_feature_bc_matrix.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-raw_counts.h5": "-> .source/.../outs/raw_feature_bc_matrix.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-raw_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_molecules.h5": "-> .source/.../outs/molecule_info.h5",
+                  "sub-01_ses-01_sample-ctx01_lib-1_qc.tsv": "",
                   },
                },
             },
@@ -488,7 +553,7 @@ A guide for using macros can be found at
 -->
 {{ MACROS___make_sidecar_table("derivatives.common_derivatives.SeqCounts") }}
 
-Example from Cell Ranger (`sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json`):
+Example from Cell Ranger (`sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.json`):
 
 ```JSON
 {
@@ -501,7 +566,7 @@ Example from Cell Ranger (`sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_coun
 ```
 
 Example from CellBender, run on the Cell Ranger raw matrix
-(`sub-01_ses-01_sample-ctx01_lib-gex_desc-denoisedfiltered_counts.json`):
+(`sub-01_ses-01_sample-ctx01_lib-1_desc-denoisedfiltered_counts.json`):
 
 ```JSON
 {
@@ -511,15 +576,16 @@ Example from CellBender, run on the Cell Ranger raw matrix
     "IncludeIntrons": true,
     "AmbientRNARemoved": true,
     "Sources": [
-        "bids:cellranger:sub-01/ses-01/seq/sub-01_ses-01_sample-ctx01_lib-gex_desc-raw_counts.h5"
+        "bids:cellranger:sub-01/ses-01/seq/sub-01_ses-01_sample-ctx01_lib-1_desc-raw_counts.h5"
     ]
 }
 ```
 
 ### Alignments
 
-Aligned reads (`alignment`) MUST be stored as coordinate-sorted BAM (`.bam`) or CRAM (`.cram`)
-files.
+Aligned reads keep the suffix of the library they come from (`scrna`),
+as processed data of other modalities keep their raw suffix.
+They MUST be stored as coordinate-sorted BAM (`.bam`) or CRAM (`.cram`) files.
 An index file (`.bam.bai` or `.cram.crai`) with the same name SHOULD be provided.
 A CRAM file can only be decoded with the reference genome it was compressed against,
 which SHOULD be identified in the sidecar.
@@ -631,9 +697,9 @@ A guide for using macros can be found at
       "cellranger": {
          "cohort-all": {
             "seq": {
-               "cohort-all_lib-gex_desc-merged_cells.tsv": "",
-               "cohort-all_lib-gex_desc-merged_counts.h5ad": "",
-               "cohort-all_lib-gex_desc-merged_counts.json": "",
+               "cohort-all_desc-merged_cells.tsv": "",
+               "cohort-all_desc-merged_counts.h5ad": "",
+               "cohort-all_desc-merged_counts.json": "",
                },
             },
          "cohorts.tsv": "",
@@ -641,9 +707,9 @@ A guide for using macros can be found at
          "sub-01": {
             "ses-01": {
                "seq": {
-                  "sub-01_ses-01_sample-ctx01_lib-gex_cells.tsv": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.h5": "",
-                  "sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.json": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_cells.tsv": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.h5": "",
+                  "sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.json": "",
                   },
                },
             },
@@ -663,15 +729,15 @@ cohort-all	sub-02	n/a	n/a
 cohort-all	sub-03	n/a	n/a
 ```
 
-`cohort-all_lib-gex_desc-merged_counts.json` example:
+`cohort-all_desc-merged_counts.json` example:
 
 ```JSON
 {
     "ReferenceGenome": "GRCh38",
     "Sources": [
-        "bids::sub-01/ses-01/seq/sub-01_ses-01_sample-ctx01_lib-gex_desc-filtered_counts.h5",
-        "bids::sub-02/ses-01/seq/sub-02_ses-01_sample-blood01_lib-gex_desc-filtered_counts.h5",
-        "bids::sub-03/ses-01/seq/sub-03_ses-01_sample-blood01_lib-gex_desc-filtered_counts.h5"
+        "bids::sub-01/ses-01/seq/sub-01_ses-01_sample-ctx01_lib-1_desc-filtered_counts.h5",
+        "bids::sub-02/ses-01/seq/sub-02_ses-01_sample-blood01_lib-1_desc-filtered_counts.h5",
+        "bids::sub-03/ses-01/seq/sub-03_ses-01_sample-blood01_lib-1_desc-filtered_counts.h5"
     ]
 }
 ```

@@ -1,9 +1,10 @@
 ---
-alignment:
-  value: alignment
-  display_name: Sequence alignment
+beads:
+  value: beads
+  display_name: Spatial bead barcodes
   description: |
-    Sequencing reads aligned to a reference genome, in BAM or CRAM format.
+    A table giving the position of each spatially barcoded bead on the surface
+    (tile) a tissue section was placed on, with one row per spatial barcode.
 cells:
   value: cells
   display_name: Cells
@@ -35,12 +36,6 @@ molecules:
     A per-molecule table recording, for each unique molecular identifier (UMI)
     detected, its cell barcode, feature and read count
     (for example, the 10x Genomics `molecule_info.h5` file).
-multiome:
-  value: multiome
-  display_name: Single-cell multiome
-  description: |
-    Single-cell multiome data: gene expression and chromatin accessibility (ATAC) libraries
-    prepared from the same nuclei, whose cells are paired by barcode.
 peakannotation:
   value: peakannotation
   display_name: Peak annotation
@@ -57,16 +52,25 @@ qc:
   description: |
     A table of quality-control metrics reported by the processing software,
     with one row per metric.
+sb:
+  value: sb
+  display_name: Spatial barcode sequencing
+  description: |
+    Spatial barcode library of a single-cell spatial barcoding experiment
+    (for example, Takara Bio Trekker or Slide-tags): reads linking each cell barcode
+    to the spatial barcodes the cell or nucleus picked up from a barcoded tile.
 scatac:
   value: scatac
   display_name: Single-cell ATAC sequencing
   description: |
-    Single-cell or single-nucleus chromatin accessibility sequencing (ATAC-seq) data.
+    Single-cell or single-nucleus chromatin accessibility sequencing (ATAC-seq) data:
+    reads of an ATAC library, or (in derivatives) their alignments.
 scrna:
   value: scrna
   display_name: Single-cell RNA sequencing
   description: |
-    Single-cell or single-nucleus RNA sequencing data.
+    Single-cell or single-nucleus RNA sequencing data:
+    reads of a gene-expression library, or (in derivatives) their alignments.
 # This file defines valid BIDS file suffixes.
 # For rules regarding how suffixes relate to datatypes, see files in `rules/files/raw/`.
 TwoPE:

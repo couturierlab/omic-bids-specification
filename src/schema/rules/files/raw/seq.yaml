@@ -30,11 +30,10 @@ scrna_sidecar:
     sample: required
     library: optional
 
-# Single-cell multiome and single-cell ATAC (draft BEP B, builds on A).
-# multiome: lib-gex and lib-atac; scatac: lib-atac (see checks/seq.yaml).
-multiome_scatac:
+# Single-cell ATAC (draft BEP B, builds on A). A multiome experiment is a `scrna`
+# library (lib-gex) and a `scatac` library (lib-atac) from the same sample (see checks/seq.yaml).
+scatac:
   suffixes:
-    - multiome
     - scatac
   extensions:
     - .fastq.gz
@@ -47,10 +46,37 @@ multiome_scatac:
     lane: optional
     read: required
 
-multiome_scatac_sidecar:
+scatac_sidecar:
   suffixes:
-    - multiome
     - scatac
+  extensions:
+    - .json
+  datatypes:
+    - seq
+  entities:
+    $ref: meta.templates.raw.recording.entities
+    sample: required
+    library: optional
+
+# Single-cell spatial barcoding (draft BEP C, builds on A and B). The spatial barcode
+# library (lib-sb) sits beside the gene-expression library of the same sample and run.
+sb:
+  suffixes:
+    - sb
+  extensions:
+    - .fastq.gz
+  datatypes:
+    - seq
+  entities:
+    $ref: meta.templates.raw.recording.entities
+    sample: required
+    library: required
+    lane: optional
+    read: required
+
+sb_sidecar:
+  suffixes:
+    - sb
   extensions:
     - .json
   datatypes:

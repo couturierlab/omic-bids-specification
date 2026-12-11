@@ -54,7 +54,23 @@ SeqCells:
     pool_id: optional
     cell_probability: optional
     atac_barcode: optional
+    x__spatial: optional
+    y__spatial: optional
+    spatial_locations: optional
   index_columns: [cell_id]
+  additional_columns: allowed
+
+SeqBeads:
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - suffix == "beads"
+    - extension == ".tsv"
+  columns:
+    spatial_barcode: required
+    x__spatial: required
+    y__spatial: required
+  index_columns: [spatial_barcode]
   additional_columns: allowed
 
 SeqQC:

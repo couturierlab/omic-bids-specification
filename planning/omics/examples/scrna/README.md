@@ -4,7 +4,7 @@ Minimal example for the draft single-cell RNA sequencing extension
 (see `planning/omics/bep-a-scrnaseq.md`).
 
 - `sub-01`: one tissue sample (`sample-ctx`) dissociated into nuclei (`sample-ctx01`),
-  one gene-expression library (`lib-gex`) with reads R1, R2, I1 and I2.
+  one gene-expression library (`lib-1`) with reads R1, R2, I1 and I2.
 - `sub-02`, `sub-03`: two donors hashed into one pooled library (`pool-p01`).
   The pooled reads are kept in `sourcedata/seq/pool-p01/`; the raw data are the
   per-donor demultiplexed FASTQs, described by the `Demultiplexing` sidecar object.

@@ -920,7 +920,7 @@ Demultiplexing:
   display_name: Demultiplexing
   description: |
     How the reads in this file were separated from a pooled library holding cells from
-    several subjects.
+    several subjects, samples or reactions.
   type: object
   required: [PoolID, Method]
   recommended: [Software, SoftwareVersion, SourceFiles, CellsAssigned]
@@ -939,6 +939,8 @@ Demultiplexing:
       $ref: objects.metadata.SourceFiles__Demultiplexing
     HashtagReference:
       $ref: objects.metadata.HashtagReference__Demultiplexing
+    ProbeBarcodes:
+      $ref: objects.metadata.ProbeBarcodes__Demultiplexing
     CellsAssigned:
       $ref: objects.metadata.CellsAssigned__Demultiplexing
 CellsAssigned__Demultiplexing:
@@ -959,20 +961,31 @@ Method__Demultiplexing:
   name: Method
   display_name: Demultiplexing Method
   description: |
-    How cells were assigned to subjects:
-    by cell hashing (`"cell hashing"`), by genotype (`"genotype"`), or by both
-    (`"cell hashing + genotype"`).
+    How cells were assigned to subjects or samples:
+    by cell hashing (`"cell hashing"`), by genotype (`"genotype"`), by both
+    (`"cell hashing + genotype"`), or by the sample-specific barcode of a probe-based assay
+    such as 10x Genomics Flex (`"probe barcode"`).
   type: string
   enum:
     - cell hashing
     - genotype
     - cell hashing + genotype
+    - probe barcode
 Parameters__Demultiplexing:
   name: Parameters
   display_name: Demultiplexing Parameters
   description: |
     The parameters or command line used to run the demultiplexing software.
   type: string
+ProbeBarcodes__Demultiplexing:
+  name: ProbeBarcodes
+  display_name: Probe Barcodes
+  description: |
+    For probe-barcode demultiplexing, the identifiers of the probe barcodes assigned to the
+    reads in this file (for example, `["BC001"]`), as named by the assay manufacturer.
+  type: array
+  items:
+    type: string
 PoolID__Demultiplexing:
   name: PoolID
   display_name: Pool ID
@@ -3395,6 +3408,13 @@ Purity:
   type: number
   minimum: 0
   maximum: 100
+ProbeSet:
+  name: ProbeSet
+  display_name: Probe Set
+  description: |
+    For probe-based assays, the name and version of the probe set used to capture transcripts
+    (for example, `"Chromium Human Transcriptome Probe Set v1.0.1"`).
+  type: string
 ReadStructure:
   name: ReadStructure
   display_name: Read Structure
@@ -4475,6 +4495,14 @@ TablePosition:
   items:
     type: number
     unit: mm
+TileID:
+  name: TileID
+  display_name: Tile ID
+  description: |
+    Identifier of the spatially barcoded tile the tissue section was placed on,
+    as printed by the manufacturer (for example, `"U0028_003"`).
+    It identifies the bead barcode file that gives the position of each spatial barcode.
+  type: string
 TargetCellCount:
   name: TargetCellCount
   display_name: Target Cell Count

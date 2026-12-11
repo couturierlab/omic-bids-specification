@@ -208,16 +208,16 @@ library:
   name: lib
   display_name: Library
   description: |
-    The type of sequencing library whose reads (or derived data) are stored in the file.
-    One sample can yield several libraries that are sequenced together and share cell barcodes.
-    Allowed label values for this entity are listed below.
-    For gene-expression libraries, `lib-gex` MUST be used, even when gene expression is the
-    only library prepared from the sample.
+    The reaction a sequencing library was prepared from, as an index starting at 1:
+    for example, one 10x Genomics channel (GEM well), or one probe barcode of a sample
+    split across several probe barcodes in a 10x Genomics Flex experiment.
+    Each reaction has its own cell barcodes.
+    Libraries prepared from the same reaction (for example, the gene-expression and ATAC
+    libraries of a multiome experiment) share the same `lib-<index>`;
+    the type of library is given by the suffix.
+    The entity MUST be used even when the sample has a single reaction (`lib-1`).
   type: string
-  format: label
-  enum:
-    - $ref: objects.enums.gene_expression_library.value
-    - $ref: objects.enums.atac_library.value
+  format: index
 modality:
   name: mod
   display_name: Corresponding Modality

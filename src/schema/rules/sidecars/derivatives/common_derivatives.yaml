@@ -100,10 +100,18 @@ SeqAlignment:
   selectors:
     - dataset.dataset_description.DatasetType == "derivative"
     - datatype == "seq"
-    - suffix == "alignment"
+    - intersects([suffix], ["scrna", "scatac", "sb"])
   fields:
     ReferenceGenome: required
     GenomeAnnotation: recommended
+
+SeqBeads:
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - suffix == "beads"
+  fields:
+    TileID: required
 
 SeqAtac:
   selectors:
