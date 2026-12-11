@@ -305,11 +305,11 @@ Validator 3.1.0 limitations found (not schema problems; worth reporting upstream
 Notes and gaps:
 
 - `lane-` entity added (Q3). The example's `sub-01` library is split over two lanes. The
-  all-or-none rule within a library is stated in the spec but not enforced by the validator.
+  all-or-none rule within a library is enforced by `SEQ_LANE_MIXED` (see Validator checks below).
 - `SequencingDate` was dropped from the sidecar: BIDS records acquisition time in `scans.tsv`
   (`acq_time`).
-- `Demultiplexing` is OPTIONAL in the schema with a "required if pooled" note; enforcing it
-  needs a check that reads `samples.tsv` (not written yet).
+- `Demultiplexing` is OPTIONAL in the schema with a "required if pooled" note; it is enforced by
+  `SEQ_DEMULTIPLEXING_MISSING`, which needs the new `subject.samples` context (see below).
 - BAM/CRAM (`alignment`) and QC derivatives are not in the schema yet.
 - The `bidsschematools` regex helper only treats `sub-`/`ses-` as directory entities, so it
   cannot model `cohort-<label>/` paths (nor existing `tpl-<label>/` paths). The Deno validator
@@ -326,6 +326,32 @@ Notes and gaps:
   `GeneratedBy`) so the spec can render them; `Software`, `SoftwareVersion`, `SourceFiles` and
   `CellsAssigned` are RECOMMENDED inside the object.
 - Not done: example dataset for `bids-examples`.
+
+### Validator checks (`src/schema/rules/checks/seq.yaml`)
+
+| Code | Level | Catches |
+|------|-------|---------|
+| `SEQ_DEMULTIPLEXING_MISSING` | error | pooled sample (`pool_id` not `n/a`) without a `Demultiplexing` object |
+| `SEQ_DEMULTIPLEXING_POOL_MISMATCH` | error | `Demultiplexing.PoolID` differs from `pool_id`, or `Demultiplexing` on an unpooled sample |
+| `SEQ_LANE_MIXED` | error | a library with FASTQs both with and without `lane-` |
+| `COHORTS_TSV_MISSING` | error | files in `cohort-<label>/` but no `cohorts.tsv` |
+| `COHORT_DIRECTORY_MISMATCH` | error | filename `cohort-` entity missing or differs from its directory |
+| `COHORT_DIRECTORY_MISSING` | warning | a `cohort_id` in `cohorts.tsv` with no matching directory |
+| `SEQ_DERIVATIVE_SUBJECT_OR_COHORT` | error | a seq derivative with neither or both of `sub-` and `cohort-` |
+
+- The two `Demultiplexing` checks read a new context field, `subject.samples` (the current
+  subject's rows of `samples.tsv`, added to `meta/context.yaml`). Validator 3.1.0 does not fill
+  it, so it skips these rules (it does not fail them). The validator change is ~20 lines:
+  `planning/omics/validator/subject-samples-context.patch` (against tag `3.1.0`). Tested with
+  that patch applied.
+- The other checks use only existing context and work with stock 3.1.0. Derivative checks need
+  `--recursive`, and `--json` output omits derivative results.
+- The validator evaluates rules on directories too, so path selectors must match files only.
+- Entities in the context are keyed by short names (`sub`, `lane`), not long names. Existing
+  upstream checks in `checks/channels.yaml` use `"acquisition" in entities`, which never
+  matches; worth reporting upstream.
+- Not checkable with the expression language: that every `cohort-<label>/` directory is listed
+  in `cohorts.tsv` (no directory listing), and that every lane of a library has the same reads.
 
 ## 10. Deliverables
 

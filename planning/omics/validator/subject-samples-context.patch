@@ -1,0 +1,36 @@
+diff --git a/src/schema/context.ts b/src/schema/context.ts
+index d508847..989ada6 100644
+--- a/src/schema/context.ts
++++ b/src/schema/context.ts
+@@ -371,6 +371,23 @@ export class BIDSContext implements Context {
+     }
+   }
+ 
++  // Draft (omics BEP): the current subject's rows of /samples.tsv as subject.samples
++  async loadSamples(): Promise<void> {
++    if (!this.entities.sub) return
++    const samples_tsv = this.dataset.tree.get('samples.tsv') as BIDSFile
++    if (!samples_tsv) return
++    const data = await loadTSV(samples_tsv).catch(() => new Map()) as unknown as Map<string, string[]>
++    const pids = data.get('participant_id')
++    if (!pids) return
++    const keep = pids.map((p, i) => p === `sub-${this.entities.sub}` ? i : -1).filter((i) => i >= 0)
++    const samples: Record<string, string[]> = {}
++    for (const [col, values] of data.entries()) {
++      samples[col] = keep.map((i) => values[i])
++    }
++    // deno-lint-ignore no-explicit-any
++    ;(this.subject as any).samples = samples
++  }
++
+   async asyncLoads() {
+     // loaders that may be depended on by other loaders
+     const initial = [
+@@ -380,6 +397,7 @@ export class BIDSContext implements Context {
+     // loaders that do not depend on other loaders
+     const independent = [
+       this.loadSubjects(),
++      this.loadSamples(),
+       this.loadNiftiHeader(),
+       this.loadJSON(),
+       this.loadGzip(),

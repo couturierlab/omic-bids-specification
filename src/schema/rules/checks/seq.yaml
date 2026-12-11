@@ -1,0 +1,132 @@
+---
+# Sequencing data (draft BEP, see planning/omics/)
+
+# The current subject's rows of samples.tsv are exposed as `subject.samples`.
+# Rules using it are skipped (not failed) when an implementation does not provide it.
+DemultiplexingMissing:
+  issue:
+    code: SEQ_DEMULTIPLEXING_MISSING
+    message: |
+      This sample was sequenced in a pooled library (its 'pool_id' in 'samples.tsv' is not 'n/a'),
+      but its sidecar has no 'Demultiplexing' object.
+      The 'Demultiplexing' object is REQUIRED for libraries demultiplexed from a pool.
+    level: error
+  selectors:
+    - datatype == "seq"
+    - extension == ".fastq.gz"
+    - type(subject.samples.pool_id) == "array"
+    - index(subject.samples.sample_id, "sample-" + entities.sample) != null
+    - subject.samples.pool_id[index(subject.samples.sample_id, "sample-" + entities.sample)] != "n/a"
+  checks:
+    - '"Demultiplexing" in sidecar'
+
+DemultiplexingPoolMismatch:
+  issue:
+    code: SEQ_DEMULTIPLEXING_POOL_MISMATCH
+    message: |
+      'Demultiplexing.PoolID' in the sidecar does not match the sample's 'pool_id' in 'samples.tsv'.
+      If the sample was not pooled ('pool_id' is 'n/a' or the column is absent),
+      the 'Demultiplexing' object MUST NOT be present.
+    level: error
+  selectors:
+    - datatype == "seq"
+    - extension == ".fastq.gz"
+    - '"Demultiplexing" in sidecar'
+    - type(subject.samples.sample_id) == "array"
+    - index(subject.samples.sample_id, "sample-" + entities.sample) != null
+  checks:
+    - |
+      sidecar.Demultiplexing.PoolID
+      == subject.samples.pool_id[index(subject.samples.sample_id, "sample-" + entities.sample)]
+
+# Lanes are all-or-none within a library: if this file carries lane-<index>,
+# no file of the same library may lack it. Files are identical up to `_lane-<index>`,
+# so the lane-less names are built by cutting `_lane-<index>_read-<label>_<suffix><extension>`
+# off the path (13 = the characters of "_lane-", "_read-" and "_") and appending each
+# possible `_read-<label>_<suffix><extension>`.
+LaneMixed:
+  issue:
+    code: SEQ_LANE_MIXED
+    message: |
+      This library has FASTQ files both with and without the 'lane-<index>' entity.
+      If a library's reads are split by lane, every FASTQ file of the library MUST carry
+      'lane-<index>'; if the lanes were concatenated, none of them carries it.
+    level: error
+  selectors:
+    - datatype == "seq"
+    - extension == ".fastq.gz"
+    - '"lane" in entities'
+    - '"read" in entities'
+  checks:
+    - |
+      exists(
+        [
+          substr(path, 1, length(path) - length(entities.lane + entities.read + suffix + extension) - 13)
+            + "_read-R1_" + suffix + extension,
+          substr(path, 1, length(path) - length(entities.lane + entities.read + suffix + extension) - 13)
+            + "_read-R2_" + suffix + extension,
+          substr(path, 1, length(path) - length(entities.lane + entities.read + suffix + extension) - 13)
+            + "_read-R3_" + suffix + extension,
+          substr(path, 1, length(path) - length(entities.lane + entities.read + suffix + extension) - 13)
+            + "_read-I1_" + suffix + extension,
+          substr(path, 1, length(path) - length(entities.lane + entities.read + suffix + extension) - 13)
+            + "_read-I2_" + suffix + extension
+        ],
+        "dataset"
+      ) == 0
+
+# Derivatives: merged multi-subject files live in cohort-<label>/ at the dataset root.
+CohortsTSVMissing:
+  issue:
+    code: COHORTS_TSV_MISSING
+    message: |
+      This derivative dataset has 'cohort-<label>' directories but no 'cohorts.tsv' file.
+      The members of each cohort MUST be listed in 'cohorts.tsv' at the root of the
+      derivative dataset.
+    level: error
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - match(path, "^/cohort-[^/]+/.*[^/]$")
+  checks:
+    - exists("cohorts.tsv", "dataset")
+
+CohortDirectoryMismatch:
+  issue:
+    code: COHORT_DIRECTORY_MISMATCH
+    message: |
+      The 'cohort-<label>' entity in the filename does not match the 'cohort-<label>'
+      directory the file is in.
+    level: error
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - match(path, "^/cohort-[^/]+/.*[^/]$")
+  checks:
+    - '"cohort" in entities'
+    - match(path, "^/cohort-" + entities.cohort + "/")
+
+CohortDirectoryMissing:
+  issue:
+    code: COHORT_DIRECTORY_MISSING
+    message: |
+      A 'cohort_id' listed in 'cohorts.tsv' has no matching 'cohort-<label>' directory
+      at the root of the derivative dataset.
+    level: warning
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - path == "/cohorts.tsv"
+  checks:
+    - exists(unique(columns.cohort_id), "dataset") == length(unique(columns.cohort_id))
+
+SeqDerivativeSubjectOrCohort:
+  issue:
+    code: SEQ_DERIVATIVE_SUBJECT_OR_COHORT
+    message: |
+      A sequencing derivative file MUST carry exactly one of the 'sub-<label>' and
+      'cohort-<label>' entities.
+    level: error
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+  checks:
+    - '"sub" in entities || "cohort" in entities'
+    - '!("sub" in entities && "cohort" in entities)'

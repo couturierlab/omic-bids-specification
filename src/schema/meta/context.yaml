@@ -104,6 +104,24 @@ properties:
             type: array
             items:
               type: string
+      samples:
+        description: 'Columns of samples.tsv, restricted to rows of the current subject'
+        type: object
+        properties:
+          sample_id:
+            description: 'The sample_id column of samples.tsv'
+            type: array
+            items:
+              type: string
+          pool_id:
+            description: 'The pool_id column of samples.tsv'
+            type: array
+            items:
+              type: string
+        additionalProperties:
+          type: array
+          items:
+            type: string
 
   # Properties of the current file
   path:
