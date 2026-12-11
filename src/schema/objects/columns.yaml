@@ -1,4 +1,11 @@
 ---
+atac_barcode:
+  name: atac_barcode
+  display_name: ATAC barcode
+  description: |
+    In single-cell multiome data, the ATAC-library barcode paired with the cell's
+    gene-expression barcode.
+  type: string
 cell_id:
   name: cell_id
   display_name: Cell ID

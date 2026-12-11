@@ -1,0 +1,16 @@
+{
+  "AssayType": "10x Genomics Chromium Single Cell Multiome ATAC + Gene Expression",
+  "CellOrNucleus": "nucleus",
+  "Manufacturer": "Illumina",
+  "ManufacturersModelName": "NovaSeq X",
+  "SoftwareVersions": "BCL Convert 4.2",
+  "TargetCellCount": 8000,
+  "LibraryKitName": "Chromium Next GEM Single Cell Multiome ATAC + Gene Expression Reagent Bundle",
+  "LibraryKitVersion": "v1",
+  "ReadStructure": {
+    "R1": 50,
+    "I1": 8,
+    "R2": 24,
+    "R3": 49
+  }
+}

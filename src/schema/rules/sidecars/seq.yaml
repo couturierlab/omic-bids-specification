@@ -24,3 +24,21 @@ ScrnaLibrary:
       level: optional
       level_addendum: |
         required if the sample's `pool_id` in `samples.tsv` is not `n/a`
+
+# Single-cell multiome and single-cell ATAC (draft BEP B): same fields as ScrnaLibrary.
+MultiomeScatacLibrary:
+  selectors:
+    - datatype == "seq"
+    - intersects([suffix], ["multiome", "scatac"])
+  fields:
+    AssayType: required
+    AssayOntologyTerm: recommended
+    CellOrNucleus: required
+    LibraryKitName: recommended
+    LibraryKitVersion: recommended
+    ReadStructure: recommended
+    TargetCellCount: recommended
+    Demultiplexing:
+      level: optional
+      level_addendum: |
+        required if the sample's `pool_id` in `samples.tsv` is not `n/a`

@@ -20,6 +20,12 @@ bam_bai:
   description: |
     A BAM index file, allowing random access to a coordinate-sorted BAM file.
     It MUST be accompanied by the `.bam` file of the same name.
+bed:
+  value: .bed
+  display_name: BED
+  description: |
+    A [BED](https://samtools.github.io/hts-specs/BEDv1.pdf) file: a tab-separated list of
+    genomic intervals, without a header row.
 bdf:
   value: .bdf
   display_name: Biosemi Data Format
@@ -29,6 +35,12 @@ bdf:
     Each recording consists of a single `.bdf` file.
     [`bdf+`](https://www.teuniz.net/edfbrowser/bdfplus%20format%20description.html) files are permitted.
     The capital `.BDF` extension MUST NOT be used.
+bw:
+  value: .bw
+  display_name: bigWig
+  description: |
+    A [bigWig](https://genome.ucsc.edu/goldenPath/help/bigWig.html) file:
+    an indexed, binary genome coverage track.
 bval:
   value: .bval
   display_name: FSL-Format Gradient Amplitudes
@@ -346,6 +358,13 @@ tsv_gz:
     A gzipped tab-delimited file.
     This file extension is only used for very large tabular data, such as physiological recordings.
     For smaller data, the unzipped `.tsv` extension is preferred.
+tsv_gz_tbi:
+  value: .tsv.gz.tbi
+  display_name: Tabix index
+  description: |
+    A [tabix](https://www.htslib.org/doc/tabix.html) index of a block-gzipped,
+    coordinate-sorted tab-separated file.
+    It MUST be accompanied by the `.tsv.gz` file of the same name.
 txt:
   value: .txt
   display_name: Text

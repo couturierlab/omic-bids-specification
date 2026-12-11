@@ -217,6 +217,7 @@ library:
   format: label
   enum:
     - $ref: objects.enums.gene_expression_library.value
+    - $ref: objects.enums.atac_library.value
 modality:
   name: mod
   display_name: Corresponding Modality

@@ -131,3 +131,35 @@ SeqDerivativeSubjectOrCohort:
   checks:
     - '"sub" in entities || "cohort" in entities'
     - '!("sub" in entities && "cohort" in entities)'
+
+# Draft BEP B: which library types each assay may contain.
+LibraryAssayMismatch:
+  issue:
+    code: SEQ_LIBRARY_ASSAY_MISMATCH
+    message: |
+      The 'lib-<label>' value is not allowed for this assay.
+      'scrna' files MUST use 'lib-gex'; 'multiome' files MUST use 'lib-gex' or 'lib-atac';
+      'scatac' files MUST use 'lib-atac'.
+    level: error
+  selectors:
+    - datatype == "seq"
+    - intersects([suffix], ["scrna", "multiome", "scatac"])
+    - '"lib" in entities'
+  checks:
+    - |
+      (suffix == "scrna" && entities.lib == "gex")
+      || (suffix == "multiome" && index(["gex", "atac"], entities.lib) != null)
+      || (suffix == "scatac" && entities.lib == "atac")
+
+AtacDerivativeLibrary:
+  issue:
+    code: SEQ_ATAC_DERIVATIVE_LIBRARY
+    message: |
+      Fragments, peaks, peak annotation and cut-site files MUST use 'lib-atac'.
+    level: error
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - intersects([suffix], ["fragments", "peaks", "peakannotation", "cutsites"])
+  checks:
+    - entities.lib == "atac"

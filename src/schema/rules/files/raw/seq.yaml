@@ -29,3 +29,33 @@ scrna_sidecar:
     $ref: meta.templates.raw.recording.entities
     sample: required
     library: optional
+
+# Single-cell multiome and single-cell ATAC (draft BEP B, builds on A).
+# multiome: lib-gex and lib-atac; scatac: lib-atac (see checks/seq.yaml).
+multiome_scatac:
+  suffixes:
+    - multiome
+    - scatac
+  extensions:
+    - .fastq.gz
+  datatypes:
+    - seq
+  entities:
+    $ref: meta.templates.raw.recording.entities
+    sample: required
+    library: required
+    lane: optional
+    read: required
+
+multiome_scatac_sidecar:
+  suffixes:
+    - multiome
+    - scatac
+  extensions:
+    - .json
+  datatypes:
+    - seq
+  entities:
+    $ref: meta.templates.raw.recording.entities
+    sample: required
+    library: optional

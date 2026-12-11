@@ -104,3 +104,12 @@ SeqAlignment:
   fields:
     ReferenceGenome: required
     GenomeAnnotation: recommended
+
+SeqAtac:
+  selectors:
+    - dataset.dataset_description.DatasetType == "derivative"
+    - datatype == "seq"
+    - intersects([suffix], ["fragments", "peaks", "peakannotation", "cutsites"])
+  fields:
+    ReferenceGenome: required
+    GenomeAnnotation: recommended

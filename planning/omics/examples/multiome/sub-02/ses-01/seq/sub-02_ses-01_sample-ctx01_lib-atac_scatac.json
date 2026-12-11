@@ -1,0 +1,15 @@
+{
+  "AssayType": "10x Genomics Chromium Single Cell ATAC v2",
+  "CellOrNucleus": "nucleus",
+  "Manufacturer": "Illumina",
+  "ManufacturersModelName": "NovaSeq X",
+  "LibraryKitName": "Chromium Next GEM Single Cell ATAC Kit",
+  "LibraryKitVersion": "v2",
+  "ReadStructure": {
+    "R1": 50,
+    "I1": 8,
+    "R2": 16,
+    "R3": 49
+  },
+  "TargetCellCount": 8000
+}

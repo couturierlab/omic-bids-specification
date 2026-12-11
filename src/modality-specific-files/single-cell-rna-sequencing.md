@@ -473,6 +473,8 @@ or as an [AnnData](https://anndata.readthedocs.io/) file (`.h5ad`).
 The [`desc-<label>`](../appendices/entities.md#desc) entity MAY be used to distinguish
 variants of a matrix, such as `desc-raw` and `desc-filtered`, or `desc-denoised` for a matrix
 corrected for ambient RNA.
+Labels for merged or batch-corrected matrices (for example, `desc-merged`, `desc-integrated`)
+are not prescribed.
 The sidecar fields below record what distinguishes the variants, so tools do not need to
 interpret `desc-<label>`.
 
@@ -680,10 +682,6 @@ cohort-all	sub-03	n/a	n/a
 
     -   **Controlled access.** What a public dataset must contain when the FASTQ files are
         withheld.
-
-    -   **Merged and integrated matrices.** Whether a batch-corrected or integrated matrix
-        needs its own `desc-<label>` convention, separate from plain concatenation
-        (`desc-merged`).
 
     -   **Reports.** HTML reports (for example, Cell Ranger `web_summary.html`) have no BIDS
         file type; they are kept in `.source/` only.

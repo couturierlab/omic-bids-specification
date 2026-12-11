@@ -243,8 +243,6 @@ derivatives/cellranger/
 
 - **Q6: Controlled access.** What is the minimum a public BIDS dataset must contain when FASTQs
   are withheld?
-- **Q13: Merged vs integrated matrices.** Is a batch-corrected / integrated matrix a separate
-  `desc-` (e.g. `desc-integrated`) from plain concatenation (`desc-merged`)?
 
 ## 8. Decision log
 
@@ -265,6 +263,8 @@ derivatives/cellranger/
 | 2026-12-10 | Q11: merged multi-donor derivatives go in `cohort-<label>/` folders at the derivative root, reusing the `cohort` entity. |
 | 2026-12-10 | Q12: membership is a `cohorts.tsv` at the derivative root; rows can list subjects, sessions or individual samples. |
 | 2026-12-10 | Q13: merged vs integrated `desc-` labels stays open. |
+| 2026-12-10 | Q13 closed: no rule; `desc-` labels for merged or integrated matrices are left to the user. |
+| 2026-12-10 | No upstream validator reports for now; the limitations below are kept as notes only. |
 | 2026-12-10 | Scope stays GEX-only: CITE-seq/`adt` and other feature-barcode libraries are out, alongside multiome and spatial; the spec page says so. |
 | 2026-12-10 | Derivatives are documented on the modality page for now. |
 | 2026-12-10 | Q3: new OPTIONAL `lane-<index>` entity (after `run`, before `read`) on FASTQ files; all-or-none within a library; not on sidecars or derivatives. |
@@ -298,7 +298,7 @@ Validated with the Deno `bids-validator` 3.1.0 against the exported draft schema
 missing `read-`, two sidecars at one level, bad `Demultiplexing.Method`, missing required
 sidecar field, and a `cohort_id` that doesn't match `cohort-<label>`.
 
-Validator 3.1.0 limitations found (not schema problems; worth reporting upstream):
+Validator 3.1.0 limitations found (not schema problems):
 
 - It checks entity labels against the label format only, not against entity enums, so
   `lib-adt` is not rejected (the `bidsschematools` regexes do reject it).
@@ -363,7 +363,7 @@ Notes and gaps:
 - The validator evaluates rules on directories too, so path selectors must match files only.
 - Entities in the context are keyed by short names (`sub`, `lane`), not long names. Existing
   upstream checks in `checks/channels.yaml` use `"acquisition" in entities`, which never
-  matches; worth reporting upstream.
+  matches.
 - Not checkable with the expression language: that every `cohort-<label>/` directory is listed
   in `cohorts.tsv` (no directory listing), and that every lane of a library has the same reads.
 

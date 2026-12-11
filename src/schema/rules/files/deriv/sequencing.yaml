@@ -18,7 +18,7 @@ seq_counts:
     cohort: optional
     sample: optional
     acquisition: optional
-    library: required
+    library: optional
     run: optional
     description: optional
 
@@ -38,7 +38,7 @@ seq_cells:
     cohort: optional
     sample: optional
     acquisition: optional
-    library: required
+    library: optional
     run: optional
     description: optional
 
@@ -91,6 +91,33 @@ seq_qc:
     - qc
   extensions:
     - .tsv
+    - .json
+  datatypes:
+    - seq
+  entities:
+    subject: required
+    session: optional
+    sample: required
+    acquisition: optional
+    library: optional
+    run: optional
+    description: optional
+
+# ATAC derivatives (draft BEP B). Per-sample, ATAC library only (checked in checks/seq.yaml).
+seq_atac:
+  selectors:
+    - dataset.dataset_description.DatasetType == 'derivative'
+  suffixes:
+    - fragments
+    - peaks
+    - peakannotation
+    - cutsites
+  extensions:
+    - .tsv.gz
+    - .tsv.gz.tbi
+    - .bed
+    - .tsv
+    - .bw
     - .json
   datatypes:
     - seq

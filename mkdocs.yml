@@ -26,6 +26,7 @@ nav:
           - Magnetic Resonance Spectroscopy: modality-specific-files/magnetic-resonance-spectroscopy.md
           - Electromyography: modality-specific-files/electromyography.md
           - Single-cell RNA Sequencing: modality-specific-files/single-cell-rna-sequencing.md
+          - Single-cell Multiome and ATAC Sequencing: modality-specific-files/single-cell-multiome-and-atac-sequencing.md
       - Derivatives:
           - BIDS Derivatives: derivatives/introduction.md
           - Common data types and metadata: derivatives/common-data-types.md

@@ -1,0 +1,5 @@
+sample_id	participant_id	sample_type	derived_from
+sample-ctx	sub-01	tissue	n/a
+sample-ctx01	sub-01	primary cell	sample-ctx
+sample-ctx	sub-02	tissue	n/a
+sample-ctx01	sub-02	primary cell	sample-ctx

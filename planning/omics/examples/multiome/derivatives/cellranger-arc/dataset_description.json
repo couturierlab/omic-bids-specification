@@ -1,0 +1,11 @@
+{
+  "Name": "cellranger-arc outputs",
+  "BIDSVersion": "1.11.3-dev",
+  "DatasetType": "derivative",
+  "GeneratedBy": [
+    {
+      "Name": "cellranger-arc",
+      "Version": "2.0.2"
+    }
+  ]
+}

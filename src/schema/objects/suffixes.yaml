@@ -15,6 +15,19 @@ counts:
   display_name: Count matrix
   description: |
     A matrix of molecule (UMI) counts per feature (for example, gene) and per cell.
+cutsites:
+  value: cutsites
+  display_name: Transposase cut sites
+  description: |
+    A genome coverage track of transposase cut sites from a chromatin accessibility (ATAC)
+    library, in bigWig format.
+fragments:
+  value: fragments
+  display_name: ATAC fragments
+  description: |
+    A fragments file from a chromatin accessibility (ATAC) library: a block-gzipped,
+    tab-separated file with one row per unique fragment, giving its chromosome, start, end,
+    cell barcode and the number of read pairs supporting it.
 molecules:
   value: molecules
   display_name: Molecule information
@@ -22,12 +35,33 @@ molecules:
     A per-molecule table recording, for each unique molecular identifier (UMI)
     detected, its cell barcode, feature and read count
     (for example, the 10x Genomics `molecule_info.h5` file).
+multiome:
+  value: multiome
+  display_name: Single-cell multiome
+  description: |
+    Single-cell multiome data: gene expression and chromatin accessibility (ATAC) libraries
+    prepared from the same nuclei, whose cells are paired by barcode.
+peakannotation:
+  value: peakannotation
+  display_name: Peak annotation
+  description: |
+    A table assigning chromatin accessibility peaks to nearby genes.
+peaks:
+  value: peaks
+  display_name: Accessibility peaks
+  description: |
+    Regions of accessible chromatin called from an ATAC library, in BED format.
 qc:
   value: qc
   display_name: Quality control metrics
   description: |
     A table of quality-control metrics reported by the processing software,
     with one row per metric.
+scatac:
+  value: scatac
+  display_name: Single-cell ATAC sequencing
+  description: |
+    Single-cell or single-nucleus chromatin accessibility sequencing (ATAC-seq) data.
 scrna:
   value: scrna
   display_name: Single-cell RNA sequencing

@@ -53,6 +53,7 @@ SeqCells:
     sample_id: required
     pool_id: optional
     cell_probability: optional
+    atac_barcode: optional
   index_columns: [cell_id]
   additional_columns: allowed
 
